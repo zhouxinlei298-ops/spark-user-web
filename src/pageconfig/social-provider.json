@@ -1,0 +1,52 @@
+{
+  "tableConfig": {
+    "ref": "socialProviderTable",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "providerCode",
+        "fieldName": "供应商编码",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "displayName",
+        "fieldName": "名称",
+        "fieldType": "text",
+        "width": 160
+      },
+      {
+        "fieldCode": "adapterType",
+        "fieldName": "适配器",
+        "fieldType": "text",
+        "width": 160
+      },
+      {
+        "fieldCode": "adapterSource",
+        "fieldName": "来源",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "status",
+        "fieldName": "状态",
+        "fieldType": "slot",
+        "slotKey": "status",
+        "align": "center",
+        "width": 100
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "slot",
+        "slotKey": "operation",
+        "align": "center",
+        "width": 160
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

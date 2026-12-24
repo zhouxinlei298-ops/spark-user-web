@@ -1,0 +1,157 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "eventType",
+        "fieldName": "事件类型",
+        "description": "全部",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "multiple": false,
+          "data": [
+            {
+              "key": "PlatformFlowPublishedEvent",
+              "label": "PlatformFlowPublishedEvent",
+              "value": "PlatformFlowPublishedEvent"
+            },
+            {
+              "key": "PlatformFlowRetiredEvent",
+              "label": "PlatformFlowRetiredEvent",
+              "value": "PlatformFlowRetiredEvent"
+            },
+            {
+              "key": "TenantFlowPublishedEvent",
+              "label": "TenantFlowPublishedEvent",
+              "value": "TenantFlowPublishedEvent"
+            },
+            {
+              "key": "TenantFlowSelectionChangedEvent",
+              "label": "TenantFlowSelectionChangedEvent",
+              "value": "TenantFlowSelectionChangedEvent"
+            },
+            {
+              "key": "ClientFlowSelectionChangedEvent",
+              "label": "ClientFlowSelectionChangedEvent",
+              "value": "ClientFlowSelectionChangedEvent"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "status",
+        "fieldName": "状态",
+        "description": "全部",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "multiple": false,
+          "data": [
+            {
+              "key": "PENDING",
+              "label": "PENDING",
+              "value": "PENDING"
+            },
+            {
+              "key": "PROCESSING",
+              "label": "PROCESSING",
+              "value": "PROCESSING"
+            },
+            {
+              "key": "SENT",
+              "label": "SENT",
+              "value": "SENT"
+            },
+            {
+              "key": "FAILED",
+              "label": "FAILED",
+              "value": "FAILED"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "aggregateId",
+        "fieldName": "聚合ID",
+        "description": "如 browser-default",
+        "fieldType": "text",
+        "required": false
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "query",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "rowKey": "id",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "时间",
+        "fieldType": "text",
+        "width": 170
+      },
+      {
+        "fieldCode": "eventType",
+        "fieldName": "事件类型",
+        "fieldType": "text",
+        "width": 260
+      },
+      {
+        "fieldCode": "aggregateId",
+        "fieldName": "聚合ID",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "status",
+        "fieldName": "状态",
+        "fieldType": "slot",
+        "slotKey": "status",
+        "width": 130,
+        "align": "center"
+      },
+      {
+        "fieldCode": "retryCount",
+        "fieldName": "重试",
+        "fieldType": "text",
+        "width": 60,
+        "align": "center"
+      },
+      {
+        "fieldCode": "sentAt",
+        "fieldName": "发送时间",
+        "fieldType": "text",
+        "width": 170
+      },
+      {
+        "fieldCode": "payload",
+        "fieldName": "负载",
+        "fieldType": "slot",
+        "slotKey": "payload"
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [10, 15, 30, 50]
+    }
+  }
+}

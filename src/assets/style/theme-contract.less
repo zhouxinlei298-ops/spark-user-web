@@ -1,0 +1,17 @@
+// 应用主题契约（唯一入口）
+//
+// 契约的三层都在组件库里，应用只负责「引入 + 覆盖」：
+//   1. 调色板 palette.less        —— 色值字面量唯一来源（组件库默认，业务可整份替换）
+//   2. 颜色语义 semantic-tokens.less —— 语义色阶用 Arco 编号（--sp-primary-1..7），
+//                                      中性色用语义名（--sp-color-text-primary / surface-container …）
+//   3. 尺寸 size-tokens.json      —— Arco 命名的尺寸契约，编译成 tokens.css（main.ts 已引入）
+//
+// 这里完成两件事：
+//   a. 引入组件库的默认颜色契约；
+//   b. 用本目录 sp-palette.less 覆盖调色板变量（LESS 作用域内「后定义者生效」，
+//      所以宿主 palette 必须放在 @import 之后）。换品牌色只改这个文件。
+@import '@sparkzxl/design-tokens/semantic-tokens.less';
+@import './sp-palette.less';
+
+// 应用级扩展（AntDV 与组件库契约都没有的槽位）：固定深色顶栏见 shell-tokens.less，
+// 这里只在需要时补充应用特有的 --sp-* 变量。

@@ -1,0 +1,26 @@
+// 认证页与后台壳共用的顶部栏/页脚高度契约。
+// 具体数值以认证页当前视觉为准；导航栏高度唯一变量是 --sp-navbar-height，
+// SpLayout 的 navbarHeight 配置只在需要实例级覆盖时写入同名变量。
+//
+// 顶栏颜色契约（2026-12-03 用户裁决）：恒定中性深色 #17171a（与暗色 surface-page 同值），
+// 亮暗两态同一颜色、切主题顶部不变；不随主题翻转，也不使用蓝调 #1d2433。
+// 文字/描边保持白系（两态均为深底白字）。
+:root {
+  --sp-navbar-height: 64px;
+  --sp-shell-footer-height: 64px;
+  // 固定深色顶栏契约：NavBar 与认证页头部共用，避免出现两套顶栏色。
+  --sp-shell-topbar-bg: #17171a;
+  --sp-shell-topbar-border: rgb(255 255 255 / 10%);
+  --sp-shell-topbar-text: #fff;
+  --sp-shell-topbar-text-secondary: rgb(255 255 255 / 72%);
+  --sp-shell-topbar-text-tertiary: rgb(255 255 255 / 62%);
+  --sp-shell-topbar-action-hover-bg: rgb(255 255 255 / 12%);
+  --sp-shell-topbar-control-border: rgb(255 255 255 / 18%);
+}
+
+@media (max-width: @screen-nav-mobile) {
+  :root {
+    --sp-navbar-height: 54px;
+    --sp-shell-footer-height: 54px;
+  }
+}

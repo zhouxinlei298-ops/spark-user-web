@@ -1,0 +1,179 @@
+{
+  "queryForm": {
+    "ref": "iamObservabilityEventQueryForm",
+    "fieldList": [
+      {
+        "fieldCode": "dimension",
+        "fieldName": "维度",
+        "description": "请选择维度",
+        "fieldType": "select",
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "key": "AUTHORIZATION_SERVER",
+              "label": "授权服务器",
+              "value": "AUTHORIZATION_SERVER"
+            },
+            {
+              "key": "FLOW",
+              "label": "Flow",
+              "value": "FLOW"
+            },
+            {
+              "key": "IAM_RUNTIME",
+              "label": "IAM 运行时",
+              "value": "IAM_RUNTIME"
+            }
+          ],
+          "config": {}
+        }
+      },
+      {
+        "fieldCode": "result",
+        "fieldName": "结果",
+        "description": "请选择结果",
+        "fieldType": "select",
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "key": "SUCCESS",
+              "label": "成功",
+              "value": "SUCCESS"
+            },
+            {
+              "key": "WARNING",
+              "label": "警告",
+              "value": "WARNING"
+            },
+            {
+              "key": "FAILURE",
+              "label": "失败",
+              "value": "FAILURE"
+            }
+          ],
+          "config": {}
+        }
+      },
+      {
+        "fieldCode": "eventType",
+        "fieldName": "事件类型",
+        "description": "如 refresh_token_replay",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "appId",
+        "fieldName": "应用",
+        "description": "请输入应用 ID",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "correlationId",
+        "fieldName": "关联 ID",
+        "description": "请输入追踪 ID",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "iamObservabilityEventTable",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "occurredAt",
+        "fieldName": "发生时间",
+        "fieldType": "text",
+        "width": 170
+      },
+      {
+        "fieldCode": "dimension",
+        "fieldName": "维度",
+        "fieldType": "slot",
+        "slotKey": "dimension",
+        "width": 150
+      },
+      {
+        "fieldCode": "eventType",
+        "fieldName": "事件类型",
+        "fieldType": "slot",
+        "slotKey": "eventType",
+        "width": 220
+      },
+      {
+        "fieldCode": "result",
+        "fieldName": "结果",
+        "fieldType": "slot",
+        "slotKey": "result",
+        "width": 100
+      },
+      {
+        "fieldCode": "errorCode",
+        "fieldName": "错误码",
+        "fieldType": "text",
+        "width": 180,
+        "ellipsis": true,
+        "tooltip": true
+      },
+      {
+        "fieldCode": "appId",
+        "fieldName": "应用",
+        "fieldType": "text",
+        "width": 140,
+        "ellipsis": true,
+        "tooltip": true
+      },
+      {
+        "fieldCode": "grantType",
+        "fieldName": "授权类型",
+        "fieldType": "slot",
+        "slotKey": "grantType",
+        "width": 150
+      },
+      {
+        "fieldCode": "correlationId",
+        "fieldName": "关联 ID",
+        "fieldType": "text",
+        "width": 190,
+        "ellipsis": true,
+        "tooltip": true
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "operation",
+        "width": 100,
+        "fixed": "right",
+        "align": "center",
+        "buttonList": [
+          {
+            "method": "view",
+            "label": "查看",
+            "eventType": "view",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [10, 15, 20, 30]
+    }
+  }
+}

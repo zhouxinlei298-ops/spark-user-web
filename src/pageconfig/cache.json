@@ -1,0 +1,120 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "key",
+        "fieldName": "缓存key",
+        "description": "请输入缓存key（支持 * 通配）",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "type",
+        "fieldName": "缓存类型",
+        "description": "全部",
+        "fieldType": "select",
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "label": "string",
+              "value": "string"
+            },
+            {
+              "label": "hash",
+              "value": "hash"
+            },
+            {
+              "label": "list",
+              "value": "list"
+            },
+            {
+              "label": "set",
+              "value": "set"
+            },
+            {
+              "label": "zset",
+              "value": "zset"
+            }
+          ]
+        }
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "key",
+        "fieldName": "缓存Key",
+        "fieldType": "text",
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "type",
+        "fieldName": "缓存类型",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "size",
+        "fieldName": "大小",
+        "fieldType": "text",
+        "width": 100
+      },
+      {
+        "fieldCode": "expire",
+        "fieldName": "过期时间",
+        "fieldType": "slot",
+        "slotKey": "expire",
+        "width": 120
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 120,
+        "buttonList": [
+          {
+            "method": "delete",
+            "label": "删除",
+            "eventType": "delete",
+            "intent": "danger"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "clearCache",
+        "label": "清理缓存",
+        "eventType": "custom",
+        "intent": "primary",
+        "icon": "delete"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

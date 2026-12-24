@@ -1,0 +1,97 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "tenantId",
+        "fieldName": "租户ID",
+        "description": "请输入租户ID",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "tenantName",
+        "fieldName": "租户名称",
+        "description": "请输入租户名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "rowKey": "tenantId",
+    "fieldList": [
+      {
+        "fieldCode": "tenantId",
+        "fieldName": "租户ID",
+        "fieldType": "text",
+        "width": 140
+      },
+      {
+        "fieldCode": "tenantName",
+        "fieldName": "租户名称",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "enabled",
+        "fieldName": "启用状态",
+        "align": "center",
+        "fieldType": "slot",
+        "slotKey": "enabled",
+        "width": 100
+      },
+      {
+        "fieldCode": "rpId",
+        "fieldName": "RP ID",
+        "fieldType": "slot",
+        "slotKey": "rpId",
+        "width": 180
+      },
+      {
+        "fieldCode": "origins",
+        "fieldName": "Origins",
+        "fieldType": "slot",
+        "slotKey": "origins",
+        "tooltip": null,
+        "width": 240
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "fixed": "right",
+        "width": 90,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

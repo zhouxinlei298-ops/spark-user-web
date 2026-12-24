@@ -1,0 +1,119 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "scopeCode",
+        "fieldName": "Scope 编码",
+        "description": "请输入 Scope 编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "scopeName",
+        "fieldName": "Scope 名称",
+        "description": "请输入 Scope 名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "scopeCode",
+        "fieldName": "Scope 编码",
+        "fieldType": "text",
+        "width": 200,
+        "fixed": "left"
+      },
+      {
+        "fieldCode": "scopeName",
+        "fieldName": "Scope 名称",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "scopeType",
+        "fieldName": "类型",
+        "fieldType": "slot",
+        "slotKey": "scopeType",
+        "width": 110
+      },
+      {
+        "fieldCode": "description",
+        "fieldName": "描述",
+        "fieldType": "text",
+        "ellipsis": true,
+        "tooltip": true,
+        "width": 220
+      },
+      {
+        "fieldCode": "consentRequired",
+        "fieldName": "确认授权",
+        "fieldType": "slot",
+        "slotKey": "consentRequired",
+        "width": 120
+      },
+      {
+        "fieldCode": "displayOnConsent",
+        "fieldName": "同意页显示",
+        "fieldType": "slot",
+        "slotKey": "displayOnConsent",
+        "width": 110
+      },
+      {
+        "fieldCode": "discoveryEnabled",
+        "fieldName": "Discovery",
+        "fieldType": "slot",
+        "slotKey": "discoveryEnabled",
+        "width": 100
+      },
+      {
+        "fieldCode": "statusName",
+        "fieldName": "状态",
+        "align": "center",
+        "fieldType": "status",
+        "width": 80,
+        "activeField": "status"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "slot",
+        "fixed": "right",
+        "slotKey": "operation",
+        "width": 220
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建自定义 Scope",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

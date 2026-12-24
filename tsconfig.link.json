@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["src/*", "../sparkzxl-component-library/packages/ui-components/src/*"],
+      "vue": ["../node_modules/vue"],
+      "dayjs": ["../node_modules/dayjs"],
+      "@sparkzxl/ui-components": ["../sparkzxl-component-library/packages/ui-components/dist/index.d.ts"],
+      "@sparkzxl/design-tokens": ["../sparkzxl-component-library/packages/design-tokens/src/index.ts"],
+      "@sparkzxl/shared-types": ["../sparkzxl-component-library/packages/shared-types/src/index.ts"]
+    }
+  }
+}

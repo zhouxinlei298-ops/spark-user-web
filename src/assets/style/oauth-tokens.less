@@ -1,0 +1,112 @@
+/// OAuth 认证流程统一设计令牌
+/// 低饱和蓝底 + 右锚白卡的企业级 IAM 视觉语言；亮暗两态共享同一套语义槽位。
+:root {
+  // 背景层(左侧品牌区,饱和宝蓝,白系装饰)
+  --oauth-bg-deep: #081f7e;
+  --oauth-bg-mid: #0e3fc4;
+  --oauth-bg-end: #081a6e;
+  --oauth-stage-bg: #f3f8ff;
+  --oauth-stage-overlay: transparent;
+  --oauth-radial-blue: rgba(150, 200, 255, 0.28);
+  --oauth-radial-cyan: rgba(180, 240, 255, 0.16);
+  --oauth-grid-line: rgba(255, 255, 255, 0.14);
+
+  // 卡片层(右侧工作区)
+  --oauth-surface: #ffffff;
+  --oauth-surface-rgb: 255, 255, 255;
+  --oauth-surface-border: #dce6f4;
+  --oauth-panel-shadow: 0 20px 64px -14px rgba(10, 31, 71, 0.18);
+  --oauth-identity-border: #dce6f4;
+  --oauth-identity-bg: linear-gradient(155deg, #edf5ff, #f8fbff);
+  --oauth-identity-mark-bg: #e9f3ff;
+  --oauth-benefit-border: #cfe2fa;
+  --oauth-benefit-bg: #ffffff;
+  --oauth-social-hover-border: #b9c6e6;
+  --oauth-social-hover-bg: #f7f9fd;
+  --oauth-social-hover-shadow: 0 5px 12px rgba(23, 100, 239, 0.09);
+  --oauth-card-shadow: 0 20px 64px -14px rgba(10, 31, 71, 0.18);
+  --oauth-card-radius: 22px;
+  --oauth-input-radius: 12px;
+  // 门户壳层卡片最小高度：认证表单、加载态与「登录请求无法继续」错误态共用同一卡片高度，
+  // 避免交互失效时卡片被内容压扁（取值来自完整登录/注册卡片实测 515~519px，可按需调整）。
+  --oauth-portal-card-min-height: 560px;
+
+  // 文字层
+  --oauth-text-heading: #12213c;
+  --oauth-text-body: #5b6b84;
+  --oauth-text-label: #303b5c;
+  --oauth-text-secondary: #788aa4;
+  --oauth-brand-subtitle: #788aa4;
+  --oauth-footer-text: #788aa4;
+
+  // 强调色(单色系深蓝,无紫;logo 自身渐变除外)
+  --oauth-primary: #116bfb;
+  --oauth-btn-gradient: linear-gradient(180deg, #1770e3, #3b91ff);
+  --oauth-btn-shadow: 0 10px 24px -6px rgba(23, 112, 227, 0.3);
+
+  // 辅助
+  --oauth-accent-cyan: #34d3fc;
+  --oauth-accent-text-blue: #90b8ff;
+  --oauth-accent-link: #5273d9;
+  --oauth-divider: #dce6f4;
+  --oauth-input-border: #dce6f4;
+  --oauth-input-bg: #f7fafe;
+
+  // 认证页顶部栏（仅 PORTAL_FORM）：**独立于后台导航栏的 --sp-shell-topbar-\***，
+  // 默认与底栏同色（浅色 #ffffff），租户在认证页外观里配 topBarColor 时再覆盖。
+  --oauth-topbar-bg: #ffffff;
+  --oauth-topbar-border: #dce6f4;
+  --oauth-topbar-text: var(--oauth-text-heading);
+  --oauth-topbar-text-secondary: var(--oauth-text-secondary);
+  --oauth-topbar-text-tertiary: var(--oauth-footer-text);
+  --oauth-topbar-hover-bg: rgba(23, 100, 239, 0.08);
+  --oauth-topbar-control-border: var(--oauth-input-border);
+
+  // 门户表单（登录页）主体背景：纯色（不用渐变），取品牌主色阶第 4 档；
+  // 层次交给插画背后的光晕层。换品牌色时自动跟随 --sp-primary-4。
+  --oauth-portal-bg: var(--sp-primary-3);
+  // 发光型背景：只给左侧门户插画（auth-portal-scene.svg）垫一层呼吸光晕。
+  --oauth-portal-halo: rgba(226, 242, 255, 0.62);
+}
+
+:root[data-theme='dark'] {
+  --oauth-stage-bg: #101e36;
+  --oauth-stage-overlay: linear-gradient(150deg, rgba(5, 10, 28, 0.9), rgba(6, 18, 48, 0.84));
+
+  --oauth-surface: #1b2740;
+  --oauth-surface-rgb: 27, 39, 64;
+  --oauth-surface-border: #2c3f60;
+  --oauth-panel-shadow: 0 20px 64px -14px rgba(0, 0, 0, 0.42);
+  --oauth-identity-border: #2c3f60;
+  --oauth-identity-bg: linear-gradient(155deg, rgba(20, 39, 78, 0.96), rgba(11, 23, 50, 0.98));
+  --oauth-identity-mark-bg: rgba(29, 60, 116, 0.72);
+  --oauth-benefit-border: rgba(94, 132, 199, 0.34);
+  --oauth-benefit-bg: rgba(23, 39, 73, 0.82);
+  --oauth-social-hover-border: rgba(111, 147, 205, 0.52);
+  --oauth-social-hover-bg: rgba(27, 44, 79, 0.9);
+  --oauth-social-hover-shadow: 0 5px 12px rgba(0, 0, 0, 0.22);
+
+  --oauth-text-heading: #f4f8ff;
+  --oauth-text-body: #afc2df;
+  --oauth-text-label: #d8e0f3;
+  --oauth-text-secondary: #94a0bb;
+  --oauth-brand-subtitle: #8f9cba;
+  --oauth-footer-text: #8f9ab4;
+
+  --oauth-divider: #2c3f60;
+  --oauth-input-border: #2c3f60;
+  --oauth-input-bg: #132239;
+
+  // 与暗色底栏保持一致（同为 --oauth-surface）。
+  --oauth-topbar-bg: rgb(var(--oauth-surface-rgb));
+  --oauth-topbar-border: var(--oauth-divider);
+  --oauth-topbar-text: var(--oauth-text-heading);
+  --oauth-topbar-text-secondary: var(--oauth-text-secondary);
+  --oauth-topbar-text-tertiary: var(--oauth-footer-text);
+  --oauth-topbar-hover-bg: rgba(125, 157, 216, 0.16);
+  --oauth-topbar-control-border: var(--oauth-input-border);
+
+  // 暗色沿用深蓝体系，仅把光晕调得更含蓄。
+  --oauth-portal-bg: #10284f;
+  --oauth-portal-halo: rgba(96, 154, 226, 0.34);
+}

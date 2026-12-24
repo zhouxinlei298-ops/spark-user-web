@@ -1,0 +1,83 @@
+{
+  "tableConfig": {
+    "ref": "socialProviderConfigTable",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "displayName",
+        "fieldName": "配置名称",
+        "fieldType": "text",
+        "width": 150
+      },
+      {
+        "fieldCode": "providerId",
+        "fieldName": "供应商",
+        "fieldType": "text",
+        "width": 100
+      },
+      {
+        "fieldCode": "publicId",
+        "fieldName": "公开 ID",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "entryMode",
+        "fieldName": "入口模式",
+        "fieldType": "slot",
+        "slotKey": "entryMode",
+        "width": 120
+      },
+      {
+        "fieldCode": "bindingPolicy",
+        "fieldName": "绑定策略",
+        "fieldType": "slot",
+        "slotKey": "bindingPolicy",
+        "width": 120
+      },
+      {
+        "fieldCode": "secretState",
+        "fieldName": "密钥状态",
+        "fieldType": "slot",
+        "slotKey": "secretState",
+        "align": "center",
+        "width": 120
+      },
+      {
+        "fieldCode": "secretVersion",
+        "fieldName": "密钥版本",
+        "fieldType": "slot",
+        "slotKey": "secretVersion",
+        "align": "center",
+        "width": 100
+      },
+      {
+        "fieldCode": "secretUpdatedAt",
+        "fieldName": "最近轮换",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "status",
+        "fieldName": "状态",
+        "fieldType": "slot",
+        "slotKey": "status",
+        "align": "center",
+        "width": 100
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "slot",
+        "slotKey": "operation",
+        "align": "center",
+        "width": 260
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

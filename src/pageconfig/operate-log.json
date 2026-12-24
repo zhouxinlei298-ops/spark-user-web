@@ -1,0 +1,140 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "category",
+        "fieldName": "业务对象",
+        "description": "业务对象（表名注释）",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "operator",
+        "fieldName": "操作人",
+        "description": "操作人",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "bizNo",
+        "fieldName": "业务号",
+        "description": "业务号",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "requestUrl",
+        "fieldName": "请求地址",
+        "description": "请求地址",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "timeRange",
+        "fieldName": "时间范围",
+        "description": "",
+        "fieldType": "datetime_range_select",
+        "required": false
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "query",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "rowKey": "id",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "startTime",
+        "fieldName": "开始时间",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "operator",
+        "fieldName": "操作人",
+        "fieldType": "slot",
+        "slotKey": "operator",
+        "width": 180
+      },
+      {
+        "fieldCode": "category",
+        "fieldName": "业务对象",
+        "fieldType": "slot",
+        "slotKey": "category",
+        "width": 150
+      },
+      {
+        "fieldCode": "detail",
+        "fieldName": "操作详情",
+        "fieldType": "slot",
+        "slotKey": "detail"
+      },
+      {
+        "fieldCode": "bizNo",
+        "fieldName": "业务号",
+        "fieldType": "text",
+        "width": 190
+      },
+      {
+        "fieldCode": "requestUrl",
+        "fieldName": "请求地址",
+        "fieldType": "slot",
+        "slotKey": "requestUrl",
+        "width": 240
+      },
+      {
+        "fieldCode": "consumeTime",
+        "fieldName": "耗时",
+        "fieldType": "slot",
+        "slotKey": "consumeTime",
+        "width": 80,
+        "align": "center"
+      },
+      {
+        "fieldCode": "errorMsg",
+        "fieldName": "结果",
+        "fieldType": "slot",
+        "slotKey": "result",
+        "width": 80,
+        "align": "center"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "operation",
+        "width": 120,
+        "align": "center",
+        "fixed": "right",
+        "buttonList": [
+          {
+            "method": "view",
+            "label": "查看详情",
+            "eventType": "custom",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [10, 20, 50, 100]
+    }
+  }
+}

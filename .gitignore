@@ -1,0 +1,23 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+.vite
+coverage
+*.local
+*.history
+package-lock.json
+
+# 项目 .npmrc 只存仓库地址；认证放用户级 ~/.npmrc 或 CI secret，禁止入库。
+
+# Ignore accidental TypeScript build output in source directories.
+src/**/*.js
+src/**/*.js.map
+.idea/
+.claude
+
+# 历史生成的根目录声明文件；现行 dts 已由 vite 配置指向 src/types/auto-components.d.ts
+/components.d.ts
+
+# 仓库 docs/ 已于 2026-12-15 整体外迁工作区文档库 apollo-user-project/docs/spark-user-web/，独立管理不入库
+docs/

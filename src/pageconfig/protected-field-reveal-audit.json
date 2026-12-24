@@ -1,0 +1,216 @@
+{
+  "queryForm": {
+    "ref": "protectedFieldRevealAuditQueryForm",
+    "formType": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "gatewayCaller",
+        "fieldName": "网关调用方",
+        "description": "请输入网关调用方",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "requesterCaller",
+        "fieldName": "请求调用方",
+        "description": "请输入请求调用方",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "ownerType",
+        "fieldName": "主体类型",
+        "description": "请输入主体类型",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "fieldCode",
+        "fieldName": "字段编码",
+        "description": "请输入字段编码",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "purpose",
+        "fieldName": "用途",
+        "description": "请选择用途",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "label": "发送通知",
+              "value": "SEND_NOTIFICATION"
+            },
+            {
+              "label": "身份核验",
+              "value": "IDENTITY_VERIFICATION"
+            },
+            {
+              "label": "合同渲染",
+              "value": "CONTRACT_RENDERING"
+            },
+            {
+              "label": "第三方集成",
+              "value": "THIRD_PARTY_INTEGRATION"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "stage",
+        "fieldName": "阶段",
+        "description": "请选择阶段",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "label": "开始",
+              "value": "ATTEMPT"
+            },
+            {
+              "label": "结束",
+              "value": "RESULT"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "resultCode",
+        "fieldName": "结果",
+        "description": "请选择结果",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "label": "成功",
+              "value": "OK"
+            },
+            {
+              "label": "审计不可用",
+              "value": "AUDIT_UNAVAILABLE"
+            },
+            {
+              "label": "拒绝",
+              "value": "FORBIDDEN"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "correlationId",
+        "fieldName": "关联 ID",
+        "description": "请输入关联 ID",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "timeRange",
+        "fieldName": "时间范围",
+        "description": "请选择时间范围",
+        "fieldType": "datetime_range_select",
+        "required": false
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "protectedFieldRevealAuditTable",
+    "rowKey": "id",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "时间",
+        "fieldType": "text",
+        "width": 175
+      },
+      {
+        "fieldCode": "gatewayCaller",
+        "fieldName": "网关调用方",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "requesterCaller",
+        "fieldName": "请求调用方",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "ownerType",
+        "fieldName": "主体类型",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "ownerCount",
+        "fieldName": "主体数量",
+        "fieldType": "text",
+        "align": "center",
+        "width": 95
+      },
+      {
+        "fieldCode": "fieldCodes",
+        "fieldName": "字段",
+        "fieldType": "slot",
+        "slotKey": "fieldCodes",
+        "width": 210
+      },
+      {
+        "fieldCode": "purpose",
+        "fieldName": "用途",
+        "fieldType": "text",
+        "width": 205
+      },
+      {
+        "fieldCode": "stage",
+        "fieldName": "阶段",
+        "fieldType": "slot",
+        "slotKey": "stage",
+        "align": "center",
+        "width": 105
+      },
+      {
+        "fieldCode": "resultCode",
+        "fieldName": "结果",
+        "fieldType": "slot",
+        "slotKey": "resultCode",
+        "align": "center",
+        "width": 125
+      },
+      {
+        "fieldCode": "correlationId",
+        "fieldName": "关联 ID",
+        "fieldType": "text",
+        "tooltip": true,
+        "width": 230
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [10, 20, 50, 100]
+    }
+  }
+}

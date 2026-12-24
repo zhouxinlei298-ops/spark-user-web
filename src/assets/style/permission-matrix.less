@@ -1,0 +1,296 @@
+// 角色权限配置 / 应用菜单配置共用的「权限矩阵」布局。
+// 对应设计站 #permission-matrix：左树只管菜单授权，右栏只管当前菜单的按钮与接口。
+// 仅组合 V2 语义 token（--sp-*），不定义色值；两处业务组件以 scoped style @import 方式复用，
+// 选择器由各自的 scoped 属性限定，不会泄漏到全局。
+
+.permission-matrix {
+  overflow: hidden;
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-block);
+  background: var(--sp-color-surface-container);
+}
+
+.permission-matrix--dialog {
+  padding: 16px;
+  // 角色权限配置抽屉的外层改用默认表面色；工具栏 / 左树 / 标签块再用 subtle 组合（反馈 #5）。
+  background: var(--sp-color-surface-container);
+
+  .permission-matrix__body {
+    background: var(--sp-color-surface-container);
+  }
+}
+
+.permission-matrix__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+  background: var(--sp-color-fill-subtle);
+}
+
+.permission-matrix__search {
+  flex: 0 1 220px;
+  min-width: 180px;
+}
+
+.permission-matrix__type {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+
+  .ant-form-item-row {
+    flex-wrap: nowrap;
+  }
+
+  .ant-select {
+    width: 180px;
+  }
+}
+
+.permission-matrix__summary {
+  margin-left: auto;
+}
+
+.permission-matrix__body {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  min-height: 440px;
+}
+
+.permission-matrix__tree {
+  max-height: 520px;
+  padding: 9px;
+  overflow: auto;
+  border-right: 1px solid var(--sp-color-border-default);
+  background: var(--sp-color-fill-subtle);
+
+  // 框架缩进单位宽度取 controlHeightSM（24px），四级以下菜单的标题会被压到只剩省略号；
+  // 收窄到 12px 保留层级感，同时把宽度还给标题。
+  .ant-tree-indent-unit {
+    width: 12px;
+  }
+
+  // 树 switcher 图标默认过淡，hover 时灰色 ::before 会覆盖静态图标；
+  // 该 LESS 由全局 index.less 引入，使用普通后代选择器把图标提升到灰底之上（反馈 #4）。
+  .ant-tree-switcher-icon {
+    position: relative;
+    z-index: 1;
+    color: var(--sp-color-text-tertiary);
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .ant-tree-switcher:hover .ant-tree-switcher-icon {
+    color: var(--sp-color-text-secondary);
+  }
+}
+
+.permission-matrix__tree-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  margin-bottom: 4px;
+  padding: 4px 8px 8px;
+  color: var(--sp-color-text-secondary);
+  font-size: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--sp-color-border-default);
+  cursor: pointer;
+
+  .ant-checkbox-wrapper {
+    max-width: 100%;
+
+    b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  small {
+    color: var(--sp-color-text-tertiary);
+    white-space: nowrap;
+  }
+}
+
+.permission-matrix__node {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  color: var(--sp-color-text-secondary);
+  font-size: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--sp-border-radius-base);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sp-color-surface-container);
+  }
+
+  &.is-current {
+    color: var(--sp-color-text-on-primary-soft);
+    font-weight: 500;
+    background: var(--sp-primary-soft);
+  }
+}
+
+.permission-matrix__node-label {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.permission-matrix__node-meta {
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+}
+
+.permission-matrix__detail {
+  display: flex;
+  max-height: 520px;
+  min-width: 0;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.permission-matrix__detail-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  h4 {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  span {
+    display: block;
+    margin-top: 1px;
+    color: var(--sp-color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+}
+
+.permission-matrix__section {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 16px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+  background: var(--sp-color-surface-container);
+}
+
+.permission-matrix__section-label {
+  padding: 8px 10px;
+  background: var(--sp-color-fill-subtle);
+  border-radius: var(--sp-border-radius-base);
+
+  b,
+  span {
+    display: block;
+  }
+
+  b {
+    font-size: 12px;
+  }
+
+  em {
+    margin-left: 6px;
+    color: var(--sp-color-text-secondary);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  span {
+    margin-top: 2px;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+.permission-matrix__checks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+
+  .ant-checkbox-wrapper {
+    align-items: center;
+    line-height: 22px;
+  }
+}
+
+.permission-matrix__empty {
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+}
+
+.permission-matrix__change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 16px;
+  padding: 10px;
+  color: var(--sp-color-text-secondary);
+  font-size: 12px;
+  background: var(--sp-primary-soft);
+  border-radius: var(--sp-border-radius-base);
+
+  b {
+    color: var(--sp-color-text-brand);
+  }
+}
+
+.permission-matrix__detail-empty {
+  margin: auto;
+}
+
+@media (max-width: 767.98px) {
+  .permission-matrix__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permission-matrix__tree {
+    max-height: 240px;
+    border-right: 0;
+    border-bottom: 1px solid var(--sp-color-border-default);
+  }
+
+  .permission-matrix__section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permission-matrix__summary {
+    margin-left: 0;
+  }
+}

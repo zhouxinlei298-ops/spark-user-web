@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- CSP 随前端构建下发（2026-12-02 起）：与代码同仓同版，nginx 覆写不影响；
+         frame-ancestors 在 meta 中被浏览器忽略，点击劫持防护由 nginx X-Frame-Options DENY 承担；
+         worker-src 'self' blob: 为分片上传组件（?worker&inline 的 blob Worker）必需，
+         缺省时回落 script-src 被拦（症状：处理文件失败: Error: Worker error: undefined）；
+         img-src/connect-src 按 scheme 放行（2026-12-02 定案）：OSS 直连地址以服务端管理面
+         存储配置签发的预签名 URL 为信任边界（带签名+时效），换 OSS 零前端维护；
+         数据外传防线压在 script-src 哈希锁定上 -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-Fz8BHyYnUuKA8qh/bNPn7eAM243nnU213c1Z6Z0MFrc='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' http: https: ws:; base-uri 'self'; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light" />
+    <!-- 主题只由用户手动切换（settings.json 的 themeMode + 顶部/设置面板切换），首屏固定 light；
+         内联脚本保持单行以固化上方 CSP hash，改动本行必须同步 meta 的 script-src 哈希 -->
+    <script>document.documentElement.dataset.theme = 'light';</script>
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%VITE_APP_NAME%</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

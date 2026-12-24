@@ -1,0 +1,99 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "code",
+        "fieldName": "数据源编码",
+        "description": "请输入数据源编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "name",
+        "fieldName": "数据源名称",
+        "description": "请输入数据源名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "code",
+        "fieldName": "数据源编码",
+        "fieldType": "text",
+        "width": 130
+      },
+      {
+        "fieldCode": "name",
+        "fieldName": "数据源名称",
+        "fieldType": "text",
+        "width": 230
+      },
+      {
+        "fieldCode": "dbTypeName",
+        "fieldName": "数据库类型",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "statusName",
+        "fieldName": "状态",
+        "align": "center",
+        "fieldType": "status",
+        "width": 80,
+        "activeField": "status"
+      },
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "创建时间",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 120,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

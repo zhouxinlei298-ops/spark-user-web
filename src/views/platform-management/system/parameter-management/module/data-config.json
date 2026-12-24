@@ -1,0 +1,65 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/parameter/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/parameter/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/parameter/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "code",
+      "fieldName": "参数编码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入参数编码"
+    },
+    {
+      "fieldCode": "name",
+      "fieldName": "参数名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入参数名称"
+    },
+    {
+      "fieldCode": "value",
+      "fieldName": "参数值",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入参数值"
+    },
+    {
+      "fieldCode": "describe",
+      "fieldName": "参数描述",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入参数描述"
+    }
+  ]
+}

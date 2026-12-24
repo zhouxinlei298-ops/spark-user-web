@@ -1,0 +1,11 @@
+{
+  "$comment": [
+    "业务侧主题覆盖：只写要改的 --sp-* 变量，key 是契约变量名（见 specs/antdv-token-contract.md）。",
+    "默认空对象 = 完全使用组件库默认契约；颜色默认值来自 palette.less / semantic-tokens.less，尺寸默认值来自 size-tokens.json。",
+    "示例：",
+    "  \"light\": { \"--sp-primary-6\": \"#00B96B\", \"--sp-primary-5\": \"#33C787\" },",
+    "  \"dark\":  { \"--sp-primary-6\": \"#00B96B\" }"
+  ],
+  "light": {},
+  "dark": {}
+}

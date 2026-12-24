@@ -1,0 +1,129 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "value",
+        "fieldName": "地区编码",
+        "description": "请输入地区编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "label",
+        "fieldName": "地区名称",
+        "description": "请输入地区名称",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "isCustom",
+        "fieldName": "地区类型",
+        "description": "请选择地区类型",
+        "fieldType": "select",
+        "valueType": "original",
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "key": "standard",
+              "label": "国标",
+              "value": 0
+            },
+            {
+              "key": "custom",
+              "label": "自定义",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "level",
+        "fieldName": "地区级别",
+        "description": "请选择地区级别",
+        "fieldType": "select",
+        "datasource": {
+          "type": "http",
+          "convert": "{\"key\":\"key\",\"label\":\"label\",\"value\":\"value\"}",
+          "config": {
+            "url": "/admin/area/level/options",
+            "method": "GET"
+          }
+        }
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "id",
+        "fieldName": "地区编码",
+        "fieldType": "text",
+        "width": 150
+      },
+      {
+        "fieldCode": "label",
+        "fieldName": "地区名称",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "levelName",
+        "fieldName": "地区级别",
+        "fieldType": "text",
+        "width": 100
+      },
+      {
+        "fieldCode": "isExpireName",
+        "fieldName": "是否过期",
+        "fieldType": "text",
+        "width": 80
+      },
+      {
+        "fieldCode": "isCustomName",
+        "fieldName": "地区类型",
+        "fieldType": "text",
+        "width": 80
+      },
+      {
+        "fieldCode": "sort",
+        "fieldName": "排序",
+        "fieldType": "text",
+        "width": 60
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "slot",
+        "slotKey": "operation",
+        "width": 120
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ]
+  }
+}

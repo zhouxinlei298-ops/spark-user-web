@@ -1,0 +1,44 @@
+{
+  "ref": "editForm",
+  "layout": "inline",
+  "eventList": [
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/application-scope-user/save",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "description": "",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "appId",
+      "fieldName": "应用ID",
+      "description": "",
+      "fieldType": "text",
+      "required": true,
+      "hidden": true
+    },
+    {
+      "fieldCode": "userIdList",
+      "fieldName": "用户",
+      "description": "请选择用户",
+      "fieldType": "userSelect",
+      "required": true,
+      "valueType": "list",
+      "datasource": {
+        "type": "local",
+        "config": {}
+      }
+    }
+  ]
+}

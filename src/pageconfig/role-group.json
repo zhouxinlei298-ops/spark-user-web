@@ -1,0 +1,34 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "code",
+        "fieldName": "编码",
+        "description": "请输入类别编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "label",
+        "fieldName": "名称",
+        "description": "请输入类别名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  }
+}

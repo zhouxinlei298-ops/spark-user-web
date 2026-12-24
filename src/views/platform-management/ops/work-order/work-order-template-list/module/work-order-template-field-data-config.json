@@ -1,0 +1,147 @@
+{
+  "eventList": [
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/work-order-template-field/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/work-order-template-field/update",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "delete",
+      "type": "http",
+      "config": {
+        "url": "/admin/work-order-template-field/delete",
+        "method": "DELETE"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "hidden": true
+    },
+    {
+      "fieldCode": "templateId",
+      "fieldName": "模板ID",
+      "fieldType": "text",
+      "hidden": true
+    },
+    {
+      "fieldCode": "fieldCode",
+      "fieldName": "字段key",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入字段key"
+    },
+    {
+      "fieldCode": "fieldName",
+      "fieldName": "字段名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入字段名称"
+    },
+    {
+      "fieldCode": "fieldRole",
+      "fieldName": "字段角色",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择字段角色",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "label": "WHERE - 条件",
+            "value": "WHERE"
+          },
+          {
+            "label": "SET - 更新值",
+            "value": "SET"
+          },
+          {
+            "label": "COLUMN - 插入列",
+            "value": "COLUMN"
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "fieldValueType",
+      "fieldName": "字段值类型",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择字段值类型",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "label": "STRING - 字符串",
+            "value": "STRING"
+          },
+          {
+            "label": "NUMBER - 数字",
+            "value": "NUMBER"
+          },
+          {
+            "label": "DATE - 日期",
+            "value": "DATE"
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "conditionTemplate",
+      "fieldName": "条件模板",
+      "fieldType": "text",
+      "required": false,
+      "description": "如: project_code IN ({values}) 或 status = {value}"
+    },
+    {
+      "fieldCode": "sortOrder",
+      "fieldName": "排序序号",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入排序序号"
+    },
+    {
+      "fieldCode": "defaultValue",
+      "fieldName": "默认值",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入默认值"
+    },
+    {
+      "fieldCode": "isRequired",
+      "fieldName": "是否必填",
+      "fieldType": "switch",
+      "required": false,
+      "props": {
+        "type": "round",
+        "checkedText": "是",
+        "uncheckedText": "否"
+      }
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true,
+      "props": {
+        "type": "round",
+        "checkedText": "启用",
+        "uncheckedText": "禁用"
+      }
+    }
+  ]
+}

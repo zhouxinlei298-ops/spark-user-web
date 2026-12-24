@@ -1,0 +1,180 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/menu/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/menu/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/menu/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "code",
+      "fieldName": "菜单编码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入菜单编码"
+    },
+    {
+      "fieldCode": "label",
+      "fieldName": "菜单名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入菜单名称"
+    },
+    {
+      "fieldCode": "type",
+      "fieldName": "菜单类型",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择菜单类型",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/dict/listByDataTypes",
+          "parameter": {
+            "dataType": "menuType"
+          },
+          "method": "POST"
+        },
+        "props": {
+          "batch": true
+        }
+      }
+    },
+    {
+      "fieldCode": "parentId",
+      "fieldName": "上级菜单",
+      "fieldType": "select_tree",
+      "required": true,
+      "description": "请选择上级菜单",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/menu/fullTree",
+          "parameter": {},
+          "method": "GET"
+        }
+      },
+      "dependencies": [
+        {
+          "ref": "updateParentIdWhenTypeChange"
+        },
+        {
+          "ref": "clearParentIdWhenTypeChange"
+        }
+      ]
+    },
+    {
+      "fieldCode": "icon",
+      "fieldName": "菜单图标",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入菜单图标"
+    },
+    {
+      "fieldCode": "position",
+      "fieldName": "菜单位置",
+      "fieldType": "select",
+      "required": false,
+      "description": "请选择菜单位置",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/dict/listByDataTypes",
+          "parameter": {
+            "dataType": "positionType"
+          },
+          "method": "POST"
+        },
+        "props": {
+          "batch": true
+        }
+      }
+    },
+    {
+      "fieldCode": "action",
+      "fieldName": "菜单动作",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入菜单动作"
+    },
+    {
+      "fieldCode": "path",
+      "fieldName": "菜单路径",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入菜单路径"
+    },
+    {
+      "fieldCode": "sort",
+      "fieldName": "排序",
+      "fieldType": "number",
+      "required": false,
+      "description": "请输入排序",
+      "defaultValue": 1
+    },
+    {
+      "fieldCode": "describe",
+      "fieldName": "菜单描述",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入菜单描述",
+      "maxLength": 4000
+    },
+    {
+      "fieldCode": "hidden",
+      "fieldName": "菜单隐藏",
+      "fieldType": "radio",
+      "required": false,
+      "description": "",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "key": "no",
+            "label": "否",
+            "value": false
+          },
+          {
+            "key": "yes",
+            "label": "是",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true,
+      "defaultValue": true
+    }
+  ]
+}

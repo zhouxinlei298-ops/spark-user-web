@@ -1,0 +1,135 @@
+@import './shell-tokens.less';
+@import './theme-contract.less';
+@import './custom.less';
+@import './transition.less';
+@import './oauth-tokens.less';
+@import './permission-matrix.less';
+@import './master-detail.less';
+@import './provider-directory.less';
+@import './flow-list.less';
+
+// 侧栏只在一级菜单显示左侧竖条；二级菜单统一 soft 背景态（反馈 #1）。
+.sp-side-menu {
+  .ant-menu-submenu .ant-menu-item-selected::before,
+  .ant-menu-submenu .ant-menu-submenu-selected > .ant-menu-submenu-title::before {
+    display: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  background-color: var(--sp-color-surface-page);
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+}
+
+.echarts-tooltip-diy {
+  background: linear-gradient(304.17deg, rgba(253, 254, 255, 0.6) -6.04%, rgba(244, 247, 252, 0.6) 85.2%) !important;
+  border: none !important;
+  backdrop-filter: blur(10px) !important;
+  /* Note: backdrop-filter has minimal browser support */
+
+  border-radius: 6px !important;
+  .content-panel {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 9px;
+    background: rgba(255, 255, 255, 0.8);
+    width: 164px;
+    height: 32px;
+    line-height: 32px;
+    box-shadow: 6px 0px 20px rgba(34, 87, 188, 0.1);
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .tooltip-title {
+    margin: 0 0 10px 0;
+  }
+  p {
+    margin: 0;
+  }
+  .tooltip-title,
+  .tooltip-value {
+    font-size: 13px;
+    line-height: 15px;
+    display: flex;
+    align-items: center;
+    text-align: right;
+    color: #1d2129;
+    font-weight: bold;
+  }
+  .tooltip-item-icon {
+    display: inline-block;
+    margin-right: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+}
+
+.general-card {
+  border-radius: 4px;
+  border: none;
+  // 使用 && 提高选择器优先级，确保覆盖 Ant Card 默认头部样式
+  && > .ant-card-head {
+    height: auto;
+    padding: 20px;
+    border: none !important;
+  }
+  && > .ant-card-body {
+    padding: 0 20px 0 20px;
+  }
+}
+
+// 通用 Card 扁平化（.ant-card:not(.ant-card-hoverable)）已收归组件库视觉规格段 theme.css（ADR-0003），
+// 宿主不再保留本地副本；本文件只保留页面/业务特有覆写。
+
+.general-container {
+  overflow-y: auto;
+}
+
+// 新建类卡片的加号：底色/前景色对齐 tab-bar 激活页签，供组织类别 / 岗位组等同类入口复用。
+.create-plus-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: rgb(var(--sp-primary-rgb-6));
+  font-size: 22px;
+  line-height: 1;
+  background: rgb(var(--sp-primary-rgb-1));
+  border-radius: 50%;
+}
+
+.split-line {
+  border-color: var(--sp-color-fill-selected);
+}
+
+.ant-table-cell {
+  .circle {
+    display: inline-block;
+    margin-right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--sp-link-6);
+    &.pass {
+      background-color: var(--sp-success-6);
+    }
+  }
+}
+
+// 说明：Table 全局规格、Drawer/Modal 弹层骨架、.ant-btn.warning-text、表单栅格 .ant-input-number 宽度、
+// 深色菜单配色，已收敛到 @sparkzxl/ui-components 的框架级样式层
+// （packages/ui-components/src/styles/theme.less，随 dist/theme.css / 聚合 dist/style.css 发布）。
+// 这里只保留应用特有的覆写。

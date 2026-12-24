@@ -1,0 +1,82 @@
+# ============================================================================
+# 运维注意（覆写或自建 nginx / ingress 必读）
+# ----------------------------------------------------------------------------
+# 必须保留 location /api（剥离前缀后转发）及其流式参数；
+# 缺少或改错时接口与文件分片上传会失败（接片 PUT 直接 405）。
+# 上线自检（期望 401，返回 200 HTML 或 405 即为未代理）：
+#   curl -i https://<部署域名>/api/bff/session
+#   curl -i "https://<部署域名>/api/bff/admin/file_chunk/multipart/part?session=x&part=1&expires=1&sig=x"
+# ============================================================================
+
+server {
+    listen 80;
+    server_name localhost;
+
+    # 安全响应头：覆写时保留；CSP 由页面 meta 下发，nginx 不要重复下发
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # 上传与分片需要放宽请求体上限（默认 1MiB 会 413）
+    client_max_body_size 200m;
+
+    # 前端静态文件
+    location / {
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # API 反向代理
+    location /api {
+        proxy_pass ${PROXY_PASS_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        # 覆盖 XFF，避免透传客户端伪造值
+        proxy_set_header X-Forwarded-For $remote_addr;
+
+        # 补齐安全头（本层 add_header 会覆盖 server 级）
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+
+        # 流式转发（运维覆写时保留）
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_connect_timeout 10s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+
+        # CORS 与预检
+        add_header Access-Control-Allow-Origin * always;
+        add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, tenantId, x-appId" always;
+        add_header Access-Control-Expose-Headers "Content-Length, Content-Type" always;
+
+        # 处理 OPTIONS 预检请求
+        if ($request_method = OPTIONS) {
+            return 204;
+        }
+
+        # 剥离 /api 前缀
+        rewrite ^/api/(.*) /$1 break;
+    }
+
+    # 认证页受控资产保持与认证页同源，直接代理到授权服务器
+    location /public/auth-assets {
+        proxy_pass ${PROXY_PASS_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        # 覆盖 XFF，避免透传客户端伪造值
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+
+    # Gzip 压缩
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml text/javascript application/json application/javascript application/xml+rss;
+}

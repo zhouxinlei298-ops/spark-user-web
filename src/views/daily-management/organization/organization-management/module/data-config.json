@@ -1,0 +1,105 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/organization/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/organization/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/organization/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "organizationType",
+      "fieldName": "组织类别",
+      "fieldType": "text",
+      "required": false,
+      "description": "组织类别"
+    },
+    {
+      "fieldCode": "organizationTypeName",
+      "fieldName": "组织类别名称",
+      "fieldType": "text",
+      "required": false,
+      "description": "组织类别名称"
+    },
+    {
+      "fieldCode": "label",
+      "fieldName": "组织名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入组织名称"
+    },
+    {
+      "fieldCode": "parentId",
+      "fieldName": "上级组织",
+      "fieldType": "select_tree",
+      "required": true,
+      "description": "请选择上级组织",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/organization/fullTree",
+          "parameter": {
+            "organizationType": ""
+          },
+          "method": "GET"
+        }
+      },
+      "dependencies": [
+        {
+          "ref": "clearParentIdWhenOrgTypeChange"
+        },
+        {
+          "ref": "updateParentIdWhenOrgTypeChange"
+        }
+      ]
+    },
+    {
+      "fieldCode": "abbreviation",
+      "fieldName": "组织简称",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入组织简称"
+    },
+    {
+      "fieldCode": "describe",
+      "fieldName": "组织描述",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入组织描述",
+      "maxLength": 4000
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true,
+      "defaultValue": true
+    }
+  ]
+}

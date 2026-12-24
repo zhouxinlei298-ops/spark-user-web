@@ -1,0 +1,9 @@
+version: '3.1'
+services:
+  nginx:
+    image: spark-user-web:latest
+    container_name: spark-user-web
+    ports:
+      - 8080:80
+    environment:
+      PROXY_PASS_URL: http://spark-iam-server.apollo-dev.svc.cluster.local

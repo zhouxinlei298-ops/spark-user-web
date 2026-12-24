@@ -1,0 +1,125 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "socialCreditCode",
+        "fieldName": "统一社会信用代码",
+        "description": "请输入编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "enterpriseName",
+        "fieldName": "企业名称",
+        "description": "请输入名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "socialCreditCode",
+        "fieldName": "统一社会信用代码",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "enterpriseName",
+        "fieldName": "企业名称",
+        "fieldType": "text",
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "registerAreaName",
+        "fieldName": "企业注册区域",
+        "align": "left",
+        "fieldType": "text",
+        "width": 200,
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "legalPersonName",
+        "fieldName": "法定代表人",
+        "align": "left",
+        "fieldType": "text",
+        "width": 140
+      },
+      {
+        "fieldCode": "registerSourceName",
+        "fieldName": "注册来源",
+        "align": "left",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "statusName",
+        "fieldName": "状态",
+        "align": "center",
+        "fieldType": "status",
+        "width": 80,
+        "activeField": "status"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 140,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          },
+          {
+            "method": "delete",
+            "label": "删除",
+            "eventType": "delete",
+            "intent": "danger"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      },
+      {
+        "method": "refreshEnterpriseCache",
+        "label": "刷新缓存",
+        "eventType": "custom",
+        "intent": "primary"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

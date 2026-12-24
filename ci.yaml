@@ -1,0 +1,13 @@
+version: 1
+services:
+  spark-user-web:
+    path: .
+    profile: node
+    steps:
+      - id: build
+        handler: node-build
+        commandSource: job
+      - id: image
+        handler: docker-build
+      - id: push
+        handler: docker-push

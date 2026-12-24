@@ -1,0 +1,107 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "groupCode",
+        "fieldName": "编码",
+        "description": "请输入编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "groupName",
+        "fieldName": "名称",
+        "description": "请输入名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "groupCode",
+        "fieldName": "用户组编码",
+        "fieldType": "text",
+        "width": 130
+      },
+      {
+        "fieldCode": "groupName",
+        "fieldName": "用户组名称",
+        "fieldType": "text",
+        "width": 130
+      },
+      {
+        "fieldCode": "userCount",
+        "fieldName": "用户数量",
+        "align": "center",
+        "fieldType": "text",
+        "width": 80
+      },
+      {
+        "fieldCode": "statusName",
+        "fieldName": "状态",
+        "align": "center",
+        "fieldType": "status",
+        "width": 80,
+        "activeField": "status"
+      },
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "创建时间",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 150,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          },
+          {
+            "method": "delete",
+            "label": "删除",
+            "eventType": "delete",
+            "intent": "danger"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

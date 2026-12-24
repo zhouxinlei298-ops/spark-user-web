@@ -1,0 +1,481 @@
+// 身份提供方 / 供应商目录共用布局。
+// 对应设计站 #identity-provider：平台维护可用供应商目录（卡片），租户只配置启用状态、入口方式和绑定策略。
+// 仅组合 V2 语义 token（--sp-*），不定义色值；全局引入。
+
+.provider-page {
+  // 页面高度受管理台 Card 约束；内容超出时在本区内纵向滚动，避免底部内容被裁掉。
+  overflow: auto;
+  // 宿主 body 未声明文字色，暗色下未显式取色的文字会停在浏览器默认 canvastext（深色）。
+  // 这里显式消费文字 token，保证亮/暗都跟随契约。
+  color: var(--sp-color-text-primary);
+  border: 0;
+  border-radius: var(--sp-border-radius-block);
+  background: var(--sp-color-surface-container);
+}
+
+.provider-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  // 副标题样式限定在标题区（第一个 div）：裸 span 会命中 .provider-page__head-actions
+  // 里按钮的内部 <span>，把「刷新 / 新建供应商」文字改成 12px 灰色并 block 化。
+  > div:first-child span {
+    display: block;
+    margin-top: 1px;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+  }
+}
+
+.provider-page {
+  // iconfont 图标不是 AntDV 的 .anticon，实底主按钮内必须显式继承实底文字色。
+  // 全局 Less 不支持 :deep()；这里使用标准后代选择器，覆盖图标自身颜色与 SVG fill。
+  .ant-btn-color-primary.ant-btn-variant-solid {
+    color: var(--sp-color-on-primary);
+  }
+
+  .ant-btn-color-primary.ant-btn-variant-solid > span:not(.ant-btn-icon),
+  .ant-btn-color-primary.ant-btn-variant-solid .ant-btn-icon .sp-icon,
+  .ant-btn-color-primary.ant-btn-variant-solid .ant-btn-icon svg,
+  .ant-btn-color-primary.ant-btn-variant-solid .ant-btn-icon svg path {
+    color: var(--sp-color-white);
+    fill: var(--sp-color-white);
+  }
+}
+
+.provider-page__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+}
+
+.provider-dialog-body {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--sp-color-fill-subtle);
+  border-radius: var(--sp-border-radius-block);
+}
+
+.provider-provider-form :deep(.ant-form-item) {
+  display: block;
+  float: left;
+  margin-bottom: 0;
+  width: calc(50% - 8px);
+}
+
+.provider-provider-form :deep(.ant-form-item:nth-child(even)) {
+  margin-left: 16px;
+}
+
+.provider-provider-form::after {
+  display: block;
+  clear: both;
+  content: '';
+}
+
+.provider-provider-form .provider-provider-form__full {
+  grid-column: 1 / -1;
+}
+
+.provider-page__alert {
+  margin: 12px 16px 0;
+}
+
+.provider-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  padding: 12px 16px;
+}
+
+.provider-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 8px;
+  align-items: center;
+  padding: 10px 10px 9px;
+  text-align: left;
+  background: var(--sp-color-surface-container);
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-block);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--sp-color-text-brand);
+  }
+
+  &.is-active {
+    background: var(--sp-primary-soft);
+    border-color: var(--sp-color-text-on-primary-soft);
+  }
+
+  // 状态 Tag 固定在右上角，不与标题争抢宽度；标题与副标题各自单行省略。
+  > .ant-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.provider-card__logo {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  grid-row: 1 / 2;
+  place-items: center;
+  color: var(--sp-color-on-primary);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--sp-color-structure-brand);
+  border-radius: var(--sp-border-radius-base);
+}
+
+.provider-card__body {
+  min-width: 0;
+  // 右上角 Tag 的空间预留，避免标题/副标题文字钻到 Tag 下方。
+  padding-right: 56px;
+
+  b,
+  small {
+    display: block;
+  }
+
+  b {
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    overflow: hidden;
+    color: var(--sp-color-text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.provider-card__footer {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 7px;
+  margin-top: 6px;
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+  border-top: 1px solid var(--sp-color-border-weak);
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 12px;
+  padding: 0 16px 14px;
+}
+
+.provider-panel,
+.provider-bindings {
+  overflow: hidden;
+  background: var(--sp-color-surface-container);
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-block);
+}
+
+.provider-panel__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  // 副标题样式必须限定在标题区（第一个 div）：裸 span/b 会命中 .provider-panel__actions
+  // 里按钮的内部 <span>，把删除按钮文字改成 11px 灰色并 block 化，与全站 danger 按钮不一致。
+  > div:first-child {
+    min-width: 0;
+
+    b,
+    span {
+      display: block;
+    }
+
+    b {
+      font-size: 12px;
+    }
+
+    span {
+      margin-top: 1px;
+      color: var(--sp-color-text-tertiary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+  }
+}
+
+.provider-panel__actions {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+}
+
+.provider-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  > div > span:first-child {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--sp-color-text-secondary);
+    font-size: 12px;
+  }
+
+  .ant-select {
+    width: 100%;
+  }
+}
+
+.provider-secret {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  margin: 12px;
+  padding: 9px 10px;
+  background: var(--sp-color-fill-subtle);
+  border-radius: var(--sp-border-radius-base);
+}
+
+.provider-secret__icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--sp-color-text-on-primary-soft);
+  background: var(--sp-primary-soft);
+  border-radius: var(--sp-border-radius-base);
+}
+
+.provider-secret__body {
+  min-width: 0;
+
+  b,
+  span {
+    display: block;
+  }
+
+  b {
+    font-size: 12px;
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.provider-secret__actions {
+  display: flex;
+  grid-column: 4;
+  gap: 7px;
+}
+
+.provider-health {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px 12px;
+
+  > div {
+    padding: 9px;
+    background: var(--sp-color-fill-subtle);
+    border-radius: var(--sp-border-radius-base);
+  }
+
+  span,
+  b {
+    display: block;
+    font-size: 12px;
+  }
+
+  span {
+    color: var(--sp-color-text-tertiary);
+  }
+
+  b {
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  b.is-success {
+    color: var(--sp-color-text-success);
+  }
+}
+
+.provider-bindings {
+  display: flex;
+  flex-direction: column;
+  padding: 11px;
+}
+
+.provider-bindings__head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  b,
+  span {
+    display: block;
+  }
+
+  b {
+    font-size: 12px;
+  }
+
+  span {
+    margin-top: 1px;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+  }
+}
+
+.provider-bindings__list {
+  flex: 1;
+  min-height: 0;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.provider-binding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--sp-color-border-weak);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.provider-binding__user {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+
+  i {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    place-items: center;
+    color: var(--sp-color-text-on-primary-soft);
+    font-size: 12px;
+    font-style: normal;
+    background: var(--sp-primary-soft);
+    border-radius: 50%;
+  }
+
+  b {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.provider-binding__subject {
+  color: var(--sp-color-text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.provider-empty {
+  padding: 24px 12px;
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 1199.98px) {
+  .provider-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .provider-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .provider-cards,
+  .provider-form-grid,
+  .provider-health {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .provider-secret {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .provider-secret__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+.provider-binding__meta {
+  min-width: 0;
+
+  b,
+  span {
+    display: block;
+  }
+}

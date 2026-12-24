@@ -1,0 +1,114 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/area/getByCode",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/area/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/area/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "pid",
+      "fieldName": "上级地区编码",
+      "fieldType": "select_area_tree",
+      "required": true,
+      "description": "请选择上级地区",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/area/tree",
+          "method": "GET"
+        }
+      }
+    },
+    {
+      "fieldCode": "value",
+      "fieldName": "地区编码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入地区编码"
+    },
+    {
+      "fieldCode": "label",
+      "fieldName": "地区名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入地区名称"
+    },
+    {
+      "fieldCode": "isCustom",
+      "fieldName": "地区类型",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择地区类型",
+      "valueType": "original",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "label": "国标",
+            "value": 0
+          },
+          {
+            "label": "自定义",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "level",
+      "fieldName": "地区级别",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择地区级别",
+      "datasource": {
+        "type": "http",
+        "convert": "{\"key\":\"key\",\"label\":\"label\",\"value\":\"value\"}",
+        "config": {
+          "url": "/admin/area/level/options",
+          "method": "GET"
+        }
+      }
+    },
+    {
+      "fieldCode": "sort",
+      "fieldName": "排序",
+      "fieldType": "number",
+      "required": true,
+      "description": "请输入排序"
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true
+    }
+  ]
+}

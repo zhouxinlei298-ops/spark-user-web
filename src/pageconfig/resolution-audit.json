@@ -1,0 +1,158 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "flowType",
+        "fieldName": "Flow 类型",
+        "description": "如 browser",
+        "fieldType": "text",
+        "required": false
+      },
+      {
+        "fieldCode": "source",
+        "fieldName": "来源",
+        "description": "全部",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "multiple": false,
+          "data": [
+            {
+              "key": "PLATFORM_DEFAULT",
+              "label": "PLATFORM_DEFAULT",
+              "value": "PLATFORM_DEFAULT"
+            },
+            {
+              "key": "TENANT_CUSTOM",
+              "label": "TENANT_CUSTOM",
+              "value": "TENANT_CUSTOM"
+            },
+            {
+              "key": "BUILT_IN",
+              "label": "BUILT_IN",
+              "value": "BUILT_IN"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "result",
+        "fieldName": "结果",
+        "description": "全部",
+        "fieldType": "select",
+        "required": false,
+        "datasource": {
+          "type": "local",
+          "multiple": false,
+          "data": [
+            {
+              "key": "RESOLVED",
+              "label": "RESOLVED",
+              "value": "RESOLVED"
+            },
+            {
+              "key": "NOT_FOUND",
+              "label": "NOT_FOUND",
+              "value": "NOT_FOUND"
+            },
+            {
+              "key": "UNAVAILABLE",
+              "label": "UNAVAILABLE",
+              "value": "UNAVAILABLE"
+            },
+            {
+              "key": "DISABLED",
+              "label": "DISABLED",
+              "value": "DISABLED"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "requestId",
+        "fieldName": "请求ID",
+        "description": "追踪ID",
+        "fieldType": "text",
+        "required": false
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "query",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "rowKey": "id",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "时间",
+        "fieldType": "text",
+        "width": 170
+      },
+      {
+        "fieldCode": "flowType",
+        "fieldName": "Flow 类型",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "flowName",
+        "fieldName": "Flow",
+        "fieldType": "slot",
+        "slotKey": "flow",
+        "width": 220
+      },
+      {
+        "fieldCode": "source",
+        "fieldName": "来源",
+        "fieldType": "slot",
+        "slotKey": "source",
+        "width": 130
+      },
+      {
+        "fieldCode": "result",
+        "fieldName": "结果",
+        "fieldType": "slot",
+        "slotKey": "result",
+        "width": 110
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "operation",
+        "width": 100,
+        "fixed": "right",
+        "align": "center",
+        "buttonList": [
+          {
+            "method": "view",
+            "label": "查看",
+            "eventType": "view",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [10, 15, 30, 50]
+    }
+  }
+}

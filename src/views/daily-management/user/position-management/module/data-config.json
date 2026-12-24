@@ -1,0 +1,64 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/position/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/position/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/position/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "organizationId",
+      "fieldName": "组织",
+      "fieldType": "organizationSelect",
+      "required": true,
+      "description": "请选择组织"
+    },
+    {
+      "fieldCode": "name",
+      "fieldName": "名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入名称"
+    },
+    {
+      "fieldCode": "describe",
+      "fieldName": "描述",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入描述"
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true
+    }
+  ]
+}

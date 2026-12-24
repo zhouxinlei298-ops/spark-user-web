@@ -1,0 +1,97 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "account",
+        "fieldName": "用户账号",
+        "description": "请输入账号",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "userName",
+        "fieldName": "姓名",
+        "description": "请输入姓名",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "createdAtList",
+        "fieldName": "时间范围",
+        "description": "",
+        "fieldType": "datetime_range_select",
+        "required": false
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "loginDate",
+        "fieldName": "登录时间",
+        "align": "center",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "requestIp",
+        "fieldName": "登录IP",
+        "fieldType": "text",
+        "width": 150
+      },
+      {
+        "fieldCode": "location",
+        "fieldName": "登录地点",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "account",
+        "fieldName": "账号",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "userName",
+        "fieldName": "姓名",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "description",
+        "fieldName": "用户行为",
+        "align": "left",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 120,
+        "buttonList": []
+      }
+    ],
+    "buttonList": [],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

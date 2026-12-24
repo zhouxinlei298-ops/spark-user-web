@@ -1,0 +1,154 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "name",
+        "fieldName": "配置名称",
+        "description": "请输入配置名称",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "clientId",
+        "fieldName": "客户端编码",
+        "description": "请输入客户端编码",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "clientType",
+        "fieldName": "供应商类型",
+        "description": "请选择供应商类型",
+        "fieldType": "select",
+        "datasource": {
+          "type": "http",
+          "config": {
+            "url": "/admin/dict/listByDataTypes",
+            "parameter": {
+              "dataType": "oss_client_type"
+            },
+            "method": "POST"
+          },
+          "props": {
+            "batch": true
+          }
+        }
+      },
+      {
+        "fieldCode": "purpose",
+        "fieldName": "用途",
+        "description": "请选择用途",
+        "fieldType": "select",
+        "datasource": {
+          "type": "http",
+          "config": {
+            "url": "/admin/dict/listByDataTypes",
+            "parameter": {
+              "dataType": "oss_purpose"
+            },
+            "method": "POST"
+          },
+          "props": {
+            "batch": true
+          }
+        }
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "name",
+        "fieldName": "配置名称",
+        "fieldType": "text",
+        "width": 160,
+        "fixed": "left"
+      },
+      {
+        "fieldCode": "clientId",
+        "fieldName": "客户端编码",
+        "fieldType": "text",
+        "width": 160
+      },
+      {
+        "fieldCode": "purpose",
+        "fieldName": "用途",
+        "fieldType": "slot",
+        "slotKey": "purpose",
+        "width": 150
+      },
+      {
+        "fieldCode": "clientType",
+        "fieldName": "供应商",
+        "fieldType": "slot",
+        "slotKey": "clientType",
+        "width": 100
+      },
+      {
+        "fieldCode": "bucketName",
+        "fieldName": "Bucket",
+        "fieldType": "text",
+        "width": 160
+      },
+      {
+        "fieldCode": "revision",
+        "fieldName": "配置版本",
+        "fieldType": "text",
+        "width": 90,
+        "align": "center"
+      },
+      {
+        "fieldCode": "access",
+        "fieldName": "读写控制",
+        "fieldType": "slot",
+        "slotKey": "access",
+        "width": 180
+      },
+      {
+        "fieldCode": "fileFormat",
+        "fieldName": "格式白名单",
+        "fieldType": "text",
+        "width": 160,
+        "ellipsis": true,
+        "tooltip": true
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "fieldType": "slot",
+        "slotKey": "operation",
+        "fixed": "right",
+        "width": 250
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新增配置",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [10, 20, 50]
+    }
+  }
+}

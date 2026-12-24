@@ -1,0 +1,64 @@
+{
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "clientId",
+        "fieldName": "客户端ID",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "appName",
+        "fieldName": "应用名称",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "redirectUri",
+        "fieldName": "回调url",
+        "fieldType": "text",
+        "align": "center",
+        "width": 150
+      },
+      {
+        "fieldCode": "scopes",
+        "fieldName": "应用权限范围",
+        "fieldType": "text",
+        "align": "center",
+        "width": 150
+      },
+      {
+        "fieldCode": "grantTypes",
+        "fieldName": "授权类型",
+        "fieldType": "text",
+        "align": "center",
+        "width": 180
+      },
+      {
+        "fieldCode": "responseTypes",
+        "fieldName": "响应类型",
+        "fieldType": "text",
+        "align": "center",
+        "width": 90
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 100,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "生成授权链接",
+            "eventType": "update",
+            "intent": "primary"
+          }
+        ]
+      }
+    ],
+    "buttonList": []
+  }
+}

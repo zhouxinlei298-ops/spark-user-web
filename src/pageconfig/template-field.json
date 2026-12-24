@@ -1,0 +1,114 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "fieldCode",
+        "fieldName": "字段Code",
+        "description": "请输入字段Code",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "fieldName",
+        "fieldName": "字段名称",
+        "description": "请输入字段名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "fieldCode",
+        "fieldName": "字段Code",
+        "fieldType": "text",
+        "width": 200
+      },
+      {
+        "fieldCode": "fieldName",
+        "fieldName": "字段名称",
+        "fieldType": "text",
+        "width": 160
+      },
+      {
+        "fieldCode": "fieldType",
+        "fieldName": "数据类型",
+        "fieldType": "text",
+        "width": 110
+      },
+      {
+        "fieldCode": "dataSourceName",
+        "fieldName": "数据来源",
+        "fieldType": "text",
+        "width": 110
+      },
+      {
+        "fieldCode": "isUniqueName",
+        "fieldName": "取值唯一",
+        "align": "center",
+        "fieldType": "status",
+        "width": 100,
+        "activeField": "isUnique"
+      },
+      {
+        "fieldCode": "allowNullName",
+        "fieldName": "允许留空",
+        "align": "center",
+        "fieldType": "status",
+        "width": 110,
+        "activeField": "allowNull"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 150,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          },
+          {
+            "method": "delete",
+            "label": "删除",
+            "eventType": "delete",
+            "intent": "danger"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

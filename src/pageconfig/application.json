@@ -1,0 +1,135 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "appType",
+        "fieldName": "应用类型",
+        "description": "请选择应用类型",
+        "fieldType": "select",
+        "datasource": {
+          "type": "http",
+          "config": {
+            "url": "/admin/dict/listByDataTypes",
+            "parameter": {
+              "dataType": "applicationType"
+            },
+            "method": "POST"
+          },
+          "props": {
+            "batch": true
+          }
+        }
+      },
+      {
+        "fieldCode": "appId",
+        "fieldName": "应用ID",
+        "description": "请输入应用ID",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "appName",
+        "fieldName": "应用名称",
+        "description": "请输入应用名称",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "appId",
+        "fieldName": "应用ID",
+        "fieldType": "text",
+        "width": 220,
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "appName",
+        "fieldName": "应用名称",
+        "fieldType": "text",
+        "width": 250,
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "appTypeName",
+        "fieldName": "应用类型",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "describe",
+        "fieldName": "应用简介",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "statusName",
+        "fieldName": "状态",
+        "align": "center",
+        "fieldType": "status",
+        "width": 80,
+        "activeField": "status"
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 190,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "配置",
+            "eventType": "update",
+            "intent": "primary"
+          },
+          {
+            "method": "downloadSecret",
+            "label": "下载密钥",
+            "eventType": "custom"
+          },
+          {
+            "method": "delete",
+            "label": "删除",
+            "eventType": "delete",
+            "intent": "danger"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

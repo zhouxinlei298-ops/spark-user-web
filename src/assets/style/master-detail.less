@@ -1,0 +1,598 @@
+// 菜单与资源管理等「左树 + 右详情」主从页面共用布局。
+// 对应设计站 #menu-resource-admin：左栏只负责菜单定位，右栏负责当前菜单的信息、资源总览与资源明细。
+// 仅组合 V2 语义 token（--sp-*），不定义色值；全局引入，供 menu-management 及后续同构页面复用。
+
+.master-detail {
+  position: relative;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  // 外层已由管理台 Card 提供边框/圆角，这里不再重复包一层，避免双边框；
+  // 左右分栏只保留 aside 右侧的内部分隔线与两侧背景差异。
+  background: var(--sp-color-surface-container);
+}
+
+.master-detail__aside {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--sp-color-border-default);
+}
+
+.master-detail__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px 11px 14px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  // 标题样式限定在标题区（第一个 div）：裸 b/span 会命中 .master-detail__head-actions
+  // 里图标按钮内部的 span.anticon，把图标钉成灰色并让按钮 hover 变色失效。
+  > div:first-child {
+    b {
+      display: block;
+      font-size: 13px;
+    }
+
+    span {
+      display: block;
+      margin-top: 1px;
+      color: var(--sp-color-text-tertiary);
+      font-size: 12px;
+    }
+  }
+}
+
+.master-detail__head-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.master-detail__icon-btn {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  color: var(--sp-color-text-secondary);
+  font-size: 15px;
+  background: var(--sp-color-surface-container);
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-base);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sp-color-text-brand);
+    border-color: var(--sp-color-text-brand);
+  }
+}
+
+.master-detail__search {
+  flex: none;
+  padding: 10px 12px 6px;
+
+  .ant-input-affix-wrapper,
+  .ant-input {
+    width: 100%;
+  }
+}
+
+.master-detail__tree {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 8px;
+  overflow: auto;
+
+  .ant-tree-treenode-selected {
+    background: var(--sp-primary-soft);
+  }
+
+  // antdv-next 的 switcher 图标默认继承 25% 透明文本色，hover 时叠加灰色背景会“消失”；
+  // 灰底 ::before 是定位元素、默认绘制在静态图标之上；图标提升为定位元素并置于其上，
+  // 同时显式使用次级/三级文本色，保证展开收起图标始终可见（反馈 #4）。
+  // 选中行的浅蓝背景要覆盖整行（含 switcher 图标段）：antdv-next 的选中背景只画在
+  // title 容器（.ant-tree-node-content-wrapper）上，展开图标段会留在背景外、仍是白底；
+  // 这里把背景提升到 treenode 整行，与 .master-detail__node.is-current 同色无缝拼接。
+  .ant-tree-switcher-icon {
+    position: relative;
+    z-index: 1;
+    color: var(--sp-color-text-tertiary);
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .ant-tree-switcher:hover .ant-tree-switcher-icon {
+    color: var(--sp-color-text-secondary);
+  }
+}
+
+.master-detail__node {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  color: var(--sp-color-text-secondary);
+  font-size: 13px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--sp-border-radius-base);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sp-color-fill-subtle);
+  }
+
+  &.is-current {
+    color: var(--sp-color-text-on-primary-soft);
+    font-weight: 500;
+    background: var(--sp-primary-soft);
+  }
+}
+
+.master-detail__node-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.master-detail__node-meta {
+  color: var(--sp-color-text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.master-detail__foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+  border-top: 1px solid var(--sp-color-border-default);
+}
+
+.master-detail__content {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.master-detail__content-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  h3 {
+    margin: 3px 0 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+}
+
+.master-detail__crumb {
+  display: block;
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+}
+
+.master-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// 菜单信息：编码 / 路径 / 端·位置 / 排序 / 状态 五格
+.master-detail__meta {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.15fr 1.15fr 0.9fr 0.5fr 0.6fr;
+  gap: 1px;
+  background: var(--sp-color-border-default);
+  border-bottom: 1px solid var(--sp-color-border-default);
+
+  > div {
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--sp-color-surface-container);
+  }
+
+  > div > span:first-child {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+  }
+
+  b {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  code {
+    display: block;
+    overflow: hidden;
+    color: var(--sp-color-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.master-detail__api {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+
+  code {
+    overflow: hidden;
+    color: var(--sp-color-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// 资源明细：分段筛选 + 搜索 + 表格
+.master-detail__res-table {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.master-detail__res-head {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+}
+
+.master-detail__res-head .ant-input-affix-wrapper,
+.master-detail__res-head .ant-input {
+  width: auto;
+  min-width: 180px;
+  max-width: 260px;
+}
+
+.master-detail__res-head .ant-input-affix-wrapper {
+  flex: 1 1 220px;
+}
+
+.master-detail__res-body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px 16px;
+  overflow: auto;
+}
+
+.master-detail__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  color: var(--sp-color-text-tertiary);
+  font-size: 13px;
+}
+
+.master-detail__inline-code {
+  color: var(--sp-color-text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.master-detail__subline {
+  display: block;
+  margin-top: 1px;
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+}
+
+.master-detail__ops {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.master-detail__method {
+  display: inline-grid;
+  height: 20px;
+  place-items: center;
+  padding: 0 6px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: var(--sp-border-radius-base);
+
+  &.is-get {
+    color: var(--sp-color-text-brand);
+    background: var(--sp-primary-soft);
+  }
+
+  &.is-write {
+    color: var(--sp-success-6);
+    background: var(--sp-success-1);
+  }
+
+  &.is-danger {
+    color: var(--sp-danger-6);
+    background: var(--sp-danger-1);
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .master-detail {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .master-detail__meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .master-detail {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .master-detail__aside {
+    border-right: 0;
+    border-bottom: 1px solid var(--sp-color-border-default);
+  }
+
+  .master-detail__tree {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .master-detail__meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .master-detail__res-head {
+    flex-wrap: wrap;
+  }
+
+  .master-detail__res-head .ant-input-affix-wrapper,
+  .master-detail__res-head .ant-input {
+    width: 100%;
+  }
+}
+
+// ===== 左右分栏 V1（岗位 / 角色 / 组织共用） =====
+.master-detail--split {
+  column-gap: 32px;
+
+  .master-detail__aside {
+    background: var(--sp-color-fill-subtle);
+    border-right: 0;
+  }
+}
+
+.master-detail__content--card {
+  overflow: hidden;
+  background: var(--sp-color-surface-container);
+  // 四页统一收口（菜单 / 岗位 / 角色 / 组织）：外层管理台 Card 已是唯一外框，
+  // 右栏不再套四周边框与圆角，仅保留与左栏之间的 1px 垂直分割线。
+  border: 0;
+  border-left: 1px solid var(--sp-color-border-default);
+  border-radius: 0;
+}
+
+.master-detail__flow-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.master-detail__content-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 88px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--sp-color-border-default);
+  background: var(--sp-color-surface-container);
+
+  h3 {
+    margin: 0;
+    color: var(--sp-color-text-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  > .ant-btn {
+    position: relative;
+    z-index: 2;
+    flex: none;
+  }
+}
+
+.station-category-hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.station-category-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  color: var(--sp-color-text-brand);
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--sp-primary-soft);
+  border: 1px solid var(--sp-primary-alpha-20);
+  border-radius: 12px;
+  box-shadow: 0 8px 22px var(--sp-primary-alpha-12);
+  animation: station-category-pulse 3.8s ease-in-out infinite;
+}
+
+.station-category-meta {
+  min-width: 0;
+}
+
+.station-category-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.station-category-code {
+  flex: none;
+  margin-inline-end: 0;
+  padding: 0 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.master-detail__content-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  overflow: auto;
+}
+
+.master-detail__category-node {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 5px 8px;
+
+  .master-detail__node-label {
+    width: 100%;
+    color: var(--sp-color-text-primary);
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .master-detail__category-code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: -5px;
+    margin-inline-end: 0;
+    padding: 0 4px;
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 4px;
+  }
+
+  .master-detail__category-code:not(.is-current-code) {
+    color: var(--sp-color-text-secondary);
+    background: var(--sp-color-surface-container);
+    border: 1px solid var(--sp-color-border-default);
+  }
+
+  &.is-current .master-detail__node-label {
+    color: var(--sp-color-text-on-primary-soft);
+  }
+}
+
+@keyframes station-category-pulse {
+  0%,
+  100% {
+    box-shadow: 0 8px 22px var(--sp-primary-alpha-12);
+  }
+
+  50% {
+    box-shadow: 0 8px 30px var(--sp-primary-alpha-20);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-category-mark {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .master-detail__content-head {
+    min-height: auto;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .station-category-hero {
+    flex: 1 1 100%;
+  }
+
+  .master-detail__content-head > .ant-btn {
+    margin-left: auto;
+  }
+
+  .station-category-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+
+  .master-detail__content-head h3 {
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/enterprise/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/enterprise/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/enterprise/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "socialCreditCode",
+      "fieldName": "统一社会信用代码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入统一社会信用代码"
+    },
+    {
+      "fieldCode": "enterpriseName",
+      "fieldName": "企业名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入企业名称"
+    },
+    {
+      "fieldCode": "enterpriseType",
+      "fieldName": "企业类型",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入企业类型"
+    },
+    {
+      "fieldCode": "industryType",
+      "fieldName": "行业类型",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入行业类型"
+    },
+    {
+      "fieldCode": "legalPersonName",
+      "fieldName": "法定代表人",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入法定代表人"
+    },
+    {
+      "fieldCode": "legalPersonIdNumber",
+      "fieldName": "法人身份证号码",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入法人身份证号码"
+    },
+    {
+      "fieldCode": "legalPersonPhone",
+      "fieldName": "法人联系电话",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入法人联系电话"
+    },
+    {
+      "fieldCode": "contactName",
+      "fieldName": "联系人姓名",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入联系人姓名"
+    },
+    {
+      "fieldCode": "contactPhone",
+      "fieldName": "联系人手机号",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入联系人手机号"
+    },
+    {
+      "fieldCode": "contactEmail",
+      "fieldName": "联系人邮箱",
+      "fieldType": "email",
+      "required": false,
+      "description": "请输入联系人邮箱"
+    },
+    {
+      "fieldCode": "areaCode",
+      "fieldName": "注册地区",
+      "fieldType": "select_area_tree",
+      "required": false,
+      "description": "请输入注册地区",
+      "datasource": {
+        "type": "http",
+        "config": {
+          "url": "/admin/area/tree",
+          "parameter": {
+            "status": true
+          },
+          "method": "GET"
+        }
+      }
+    },
+    {
+      "fieldCode": "registerAddress",
+      "fieldName": "注册地址",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入注册地址"
+    },
+    {
+      "fieldCode": "registeredCapital",
+      "fieldName": "注册资本",
+      "fieldType": "decimal",
+      "required": false,
+      "precision": 2,
+      "description": "请输入注册资本"
+    },
+    {
+      "fieldCode": "establishDate",
+      "fieldName": "成立日期",
+      "fieldType": "date_select",
+      "required": false
+    },
+    {
+      "fieldCode": "businessLicenseDateList",
+      "fieldName": "营业执照有效时间",
+      "fieldType": "date_range_select",
+      "required": false
+    },
+    {
+      "fieldCode": "businessLicenseFile",
+      "fieldName": "营业执照文件",
+      "fieldType": "chunkUpload",
+      "required": false,
+      "fileType": "image",
+      "fileLimit": 5,
+      "fileAccept": ".png,.jpg,.jpeg,.pdf,.zip",
+      "fileValueFormat": "array"
+    },
+    {
+      "fieldCode": "officeAddress",
+      "fieldName": "办公地址",
+      "fieldType": "text",
+      "required": false,
+      "description": "请输入办公地址"
+    },
+    {
+      "fieldCode": "enterpriseBusinessScope",
+      "fieldName": "企业经营范围",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入企业经营范围"
+    },
+    {
+      "fieldCode": "enterpriseIntroduction",
+      "fieldName": "企业简介",
+      "fieldType": "textarea",
+      "required": false,
+      "description": "请输入企业简介"
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true
+    }
+  ]
+}

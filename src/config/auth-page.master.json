@@ -1,0 +1,42 @@
+{
+  "version": 0,
+  "schemaVersion": "master-portal-baseline",
+  "resolvedPage": "LOGIN",
+  "tokens": {
+    "primaryColor": "#165DFF",
+    "accentColor": "#165DFF",
+    "surfaceAlpha": 0.93,
+    "radius": "SMALL",
+    "density": "COMFORTABLE",
+    "typography": "SYSTEM"
+  },
+  "content": {
+    "zh-CN": {
+      "login.title": "统一身份登录",
+      "login.description": "使用统一身份继续访问授权应用"
+    },
+    "en-US": {
+      "login.title": "Sign in",
+      "login.description": "Continue with your identity"
+    }
+  },
+  "layout": {
+    "variant": "PORTAL_FORM",
+    "background": {
+      "kind": "PRESET",
+      "preset": "PORTAL_BLUE"
+    }
+  },
+  "slots": {
+    "header": [
+      {
+        "component": "BRAND_HEADER",
+        "variant": "LOGO_TITLE",
+        "props": {
+          "title": "统一身份登录",
+          "description": "使用统一身份继续访问授权应用"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "eventList": [
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/resource/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/resource/update",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "delete",
+      "type": "http",
+      "config": {
+        "url": "/admin/resource/delete",
+        "method": "DELETE"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "hidden": true
+    },
+    {
+      "fieldCode": "menuId",
+      "fieldName": "菜单ID",
+      "fieldType": "text",
+      "hidden": true
+    },
+    {
+      "fieldCode": "code",
+      "fieldName": "资源编码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入资源编码"
+    },
+    {
+      "fieldCode": "name",
+      "fieldName": "资源名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入资源名称"
+    },
+    {
+      "fieldCode": "type",
+      "fieldName": "资源类型",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择资源类型",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "key": "button",
+            "label": "按钮",
+            "value": "button"
+          },
+          {
+            "key": "api",
+            "label": "API接口",
+            "value": "api"
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "path",
+      "fieldName": "资源路径",
+      "fieldType": "text",
+      "description": "请输入资源路径"
+    },
+    {
+      "fieldCode": "describe",
+      "fieldName": "描述",
+      "fieldType": "textarea",
+      "description": "请输入描述",
+      "props": {
+        "maxLength": 4000,
+        "showWordLimit": true,
+        "autoSize": {
+          "minRows": 1,
+          "maxRows": 4
+        }
+      }
+    }
+  ]
+}

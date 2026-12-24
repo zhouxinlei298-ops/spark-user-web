@@ -1,0 +1,166 @@
+{
+  "queryForm": {
+    "ref": "queryForm",
+    "fieldList": [
+      {
+        "fieldCode": "orderNo",
+        "fieldName": "工单编号",
+        "description": "请输入工单编号",
+        "fieldType": "text"
+      },
+      {
+        "fieldCode": "templateId",
+        "fieldName": "工单模板",
+        "description": "请选择工单模板",
+        "fieldType": "select",
+        "datasource": {
+          "type": "http",
+          "config": {
+            "url": "/admin/work-order-template/list",
+            "parameter": {},
+            "method": "POST"
+          },
+          "convert": "{\"key\":\"id\",\"label\":\"name\",\"value\":\"id\"}"
+        }
+      },
+      {
+        "fieldCode": "operationType",
+        "fieldName": "操作类型",
+        "description": "请选择操作类型",
+        "fieldType": "select",
+        "datasource": {
+          "type": "local",
+          "data": [
+            {
+              "label": "DELETE - 删除",
+              "value": "DELETE"
+            },
+            {
+              "label": "UPDATE - 更新",
+              "value": "UPDATE"
+            }
+          ]
+        }
+      },
+      {
+        "fieldCode": "fieldValue",
+        "fieldName": "工单参数值",
+        "description": "请输入工单参数值",
+        "fieldType": "text"
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "search",
+        "label": "查询",
+        "eventType": "query",
+        "intent": "primary",
+        "icon": "search"
+      },
+      {
+        "method": "reset",
+        "label": "重置",
+        "eventType": "reset",
+        "icon": "refresh"
+      }
+    ]
+  },
+  "tableConfig": {
+    "ref": "tableForm",
+    "refreshMethod": "search",
+    "fieldList": [
+      {
+        "fieldCode": "orderNo",
+        "fieldName": "工单编号",
+        "fieldType": "text",
+        "width": 200,
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "templateName",
+        "fieldName": "工单模板名称",
+        "fieldType": "text",
+        "width": 200,
+        "tooltip": {
+          "position": "top"
+        }
+      },
+      {
+        "fieldCode": "orderDataBaseName",
+        "fieldName": "工单数据库",
+        "fieldType": "text",
+        "width": 120
+      },
+      {
+        "fieldCode": "operationTypeName",
+        "fieldName": "操作类型",
+        "fieldType": "text",
+        "width": 120,
+        "align": "left"
+      },
+      {
+        "fieldCode": "fieldValues",
+        "fieldName": "工单参数",
+        "fieldType": "slot",
+        "width": 300,
+        "slotKey": "fieldValues"
+      },
+      {
+        "fieldCode": "orderStatusName",
+        "fieldName": "工单状态",
+        "align": "center",
+        "fieldType": "slot",
+        "width": 120,
+        "slotKey": "orderStatus"
+      },
+      {
+        "fieldCode": "createdAt",
+        "fieldName": "创建时间",
+        "fieldType": "text",
+        "width": 180
+      },
+      {
+        "fieldCode": "operation",
+        "fieldName": "操作",
+        "align": "center",
+        "fieldType": "operation",
+        "width": 220,
+        "buttonList": [
+          {
+            "method": "edit",
+            "label": "编辑",
+            "eventType": "update",
+            "intent": "primary"
+          },
+          {
+            "method": "executeSQL",
+            "label": "执行SQL",
+            "eventType": "update",
+            "intent": "danger"
+          },
+          {
+            "method": "viewTrace",
+            "label": "执行记录",
+            "eventType": "update",
+            "intent": "normal"
+          }
+        ]
+      }
+    ],
+    "buttonList": [
+      {
+        "method": "add",
+        "label": "新建",
+        "eventType": "save",
+        "intent": "primary",
+        "icon": "plus"
+      }
+    ],
+    "pagination": {
+      "total": "total",
+      "range": [5, 10, 20, 30]
+    }
+  }
+}

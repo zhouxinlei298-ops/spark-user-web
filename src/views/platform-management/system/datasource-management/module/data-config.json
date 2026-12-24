@@ -1,0 +1,136 @@
+{
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/datasource-config/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/datasource-config/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/datasource-config/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "code",
+      "fieldName": "数据源编码",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入数据源编码"
+    },
+    {
+      "fieldCode": "name",
+      "fieldName": "数据源名称",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入数据源名称"
+    },
+    {
+      "fieldCode": "dbType",
+      "fieldName": "数据库类型",
+      "fieldType": "select",
+      "required": true,
+      "description": "请选择数据库类型",
+      "datasource": {
+        "type": "local",
+        "data": [
+          {
+            "label": "MySQL",
+            "value": "MYSQL"
+          },
+          {
+            "label": "MariaDB",
+            "value": "MARIADB"
+          },
+          {
+            "label": "Oracle",
+            "value": "ORACLE"
+          },
+          {
+            "label": "PostgreSQL",
+            "value": "POSTGRE_SQL"
+          },
+          {
+            "label": "SQL Server",
+            "value": "SQL_SERVER"
+          },
+          {
+            "label": "H2",
+            "value": "H2"
+          },
+          {
+            "label": "SQLite",
+            "value": "SQLITE"
+          },
+          {
+            "label": "KingbaseES",
+            "value": "KINGBASE_ES"
+          }
+        ]
+      }
+    },
+    {
+      "fieldCode": "host",
+      "fieldName": "主机",
+      "fieldType": "text",
+      "required": false,
+      "description": "如 127.0.0.1（H2/SQLite 可留空）"
+    },
+    {
+      "fieldCode": "port",
+      "fieldName": "端口",
+      "fieldType": "text",
+      "required": false,
+      "description": "如 3306（H2/SQLite 可留空）"
+    },
+    {
+      "fieldCode": "databaseName",
+      "fieldName": "库名",
+      "fieldType": "text",
+      "required": true,
+      "description": "如 mydb（H2 填 mem:testdb，SQLite 填文件路径）"
+    },
+    {
+      "fieldCode": "username",
+      "fieldName": "数据源用户名",
+      "fieldType": "text",
+      "required": true,
+      "description": "请输入数据源用户名"
+    },
+    {
+      "fieldCode": "password",
+      "fieldName": "数据源密码",
+      "fieldType": "password",
+      "required": false,
+      "description": "修改时留空则不修改密码"
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "fieldType": "switch",
+      "required": true
+    }
+  ]
+}

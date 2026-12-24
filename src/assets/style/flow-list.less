@@ -1,0 +1,376 @@
+// Flow 列表页共用样式（V2 Pattern）。
+//
+// 对应设计站 #platform-flow-list「平台默认 Flow 列表 Pattern」：概览卡片即过滤器、
+// 一行一个流程类型、草稿抽屉条目卡。类名与设计稿 pf-* 保持一致；取色只用 V2 语义
+// token（未来 token 名优先 + 现有变量回退），不写与设计稿无关的裸色值。平台默认
+// Flow 页与后续租户 Flow 页共用；全局引入（全局 Less 不支持 :deep()）。
+//
+// 布局硬约束：page-layout 已渲染外层 SpACard，本文件不为页面根提供边框/圆角/
+// surface 背景；所有区块 min-width: 0，横向滚动只出现在表格容器内。
+
+.pf-console {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  gap: 16px;
+  min-width: 0;
+  color: var(--sp-color-text-primary);
+}
+
+// SpASpin 包裹层（.ant-spin / .ant-spin-container）是 .pf-console 与 summary/toolbar/table
+// 之间的非 flex 中间层：不透传契约时它以自然高度撑破页面根（内容溢出卡片底边）。
+// 仅限定 .pf-console 直接子代，不波及其他页面的 Spin 用法。
+.pf-console > .ant-spin {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+
+  > .ant-spin-container {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .pf-summary,
+  .pf-toolbar {
+    flex: 0 0 auto;
+  }
+}
+
+// 页头位于 Spin 之外，同为固定区。
+.pf-page-head {
+  flex: 0 0 auto;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 3px 0 0;
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+  }
+}
+
+// 概览卡片即过滤器：点击按状态过滤表格，不另设筛选按钮。
+.pf-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-large, 8px);
+  background: var(--sp-color-surface-container);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: var(--sp-color-text-brand, var(--sp-primary-6));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sp-primary-alpha-30);
+    outline-offset: 2px;
+  }
+
+  // 激活态 = 主色描边 + 软底 + 标签文字变主色。
+  &.is-active {
+    border-color: var(--sp-color-text-brand, var(--sp-primary-6));
+    background: var(--sp-primary-soft, var(--sp-primary-1));
+  }
+}
+
+.pf-tile__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 10px;
+  color: var(--sp-color-on-primary);
+  font-size: 16px;
+  font-style: normal;
+}
+
+.pf-tile__icon--primary {
+  background: var(--sp-primary-7, var(--sp-primary-6));
+}
+
+.pf-tile__icon--success {
+  background: var(--sp-success-6);
+}
+
+.pf-tile__icon--warning {
+  background: var(--sp-color-strong-warning, var(--sp-warning-7));
+}
+
+// 概览没有 danger-strong 档位：白图标圆底退用实底 danger（对白图标对比更严），不降级到弱色。
+.pf-tile__icon--danger {
+  background: var(--sp-danger-6);
+}
+
+.pf-tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  b {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--sp-color-text-tertiary);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.pf-tile.is-active .pf-tile__body span {
+  color: var(--sp-color-text-brand, var(--sp-primary-6));
+}
+
+.pf-toolbar {
+  // 工具栏位于 SpASpin 内，不享受 .pf-console 的 flex gap，与上方概览卡片补同规格间隔。
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pf-count {
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+
+  b {
+    color: var(--sp-color-text-primary);
+    font-size: 13px;
+  }
+}
+
+.pf-search {
+  width: 220px;
+}
+
+// 横向滚动只出现在表格容器内（配合 AntDV Table scroll.x）。
+.pf-table-wrap {
+  // 与上方工具栏补同规格间隔（SpASpin 内无 flex gap）。
+  margin-top: 16px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  // 表格行数超出剩余高度时在宿主内滚动，内容不越过卡片底边（外层容器不出现页面级滚动）。
+  overflow: auto;
+}
+
+.pf-hint {
+  color: var(--sp-color-text-tertiary);
+}
+
+.pf-type-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pf-type-cell__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--sp-color-text-brand, var(--sp-primary-6));
+  background: var(--sp-primary-soft, var(--sp-primary-1));
+  font-size: 13px;
+  font-style: normal;
+}
+
+.pf-type-cell__name {
+  display: block;
+  font-size: 13px;
+}
+
+.pf-mono {
+  display: block;
+  margin-top: 1px;
+  color: var(--sp-color-text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+td code.pf-mono,
+.pf-table-wrap code.pf-mono {
+  font-size: 12px;
+}
+
+.pf-draft-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sp-color-text-brand, var(--sp-primary-6));
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// 创建草稿弹窗：初始编排单选选项卡。
+.pf-origin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-origin {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-base, 4px);
+  background: var(--sp-color-surface-container);
+  cursor: pointer;
+
+  &.is-active {
+    border-color: var(--sp-color-text-brand, var(--sp-primary-6));
+    background: var(--sp-primary-soft, var(--sp-primary-1));
+  }
+
+  &.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .pf-origin__dot {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 2px 0 0;
+    border: 1px solid var(--sp-color-border-strong);
+    border-radius: 50%;
+
+    &.is-checked {
+      border: 4px solid var(--sp-color-text-brand, var(--sp-primary-6));
+    }
+  }
+
+  span {
+    display: block;
+
+    b {
+      display: block;
+      color: var(--sp-color-text-primary);
+      font-size: 13px;
+    }
+
+    small {
+      display: block;
+      margin-top: 1px;
+      color: var(--sp-color-text-tertiary);
+      font-size: 12px;
+    }
+  }
+}
+
+// 草稿抽屉：每份草稿一张条目卡。
+.pf-draft-item {
+  padding: 12px 14px;
+  border: 1px solid var(--sp-color-border-default);
+  border-radius: var(--sp-border-radius-medium, 6px);
+  background: var(--sp-color-surface-container);
+
+  + .pf-draft-item {
+    margin-top: 8px;
+  }
+}
+
+.pf-draft-item__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-draft-item__version {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+}
+
+.pf-draft-item__ops {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+// 条目详情键值栅格：校验结果 / 初始编排 / 更新时间 一眼可比。
+.pf-draft-item__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--sp-color-border-weak);
+
+  dt {
+    color: var(--sp-color-text-tertiary);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 3px 0 0;
+    color: var(--sp-color-text-primary);
+    font-size: 12px;
+  }
+}
+
+// 抽屉/弹窗底部提示条。
+.pf-tip {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border-radius: var(--sp-border-radius-base, 4px);
+  color: var(--sp-color-text-tertiary);
+  font-size: 12px;
+  background: var(--sp-color-fill-subtle);
+}
+
+@media (max-width: 1100px) {
+  .pf-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pf-draft-item__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .pf-summary {
+    grid-template-columns: 1fr;
+  }
+}

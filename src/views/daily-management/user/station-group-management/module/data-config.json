@@ -1,0 +1,68 @@
+{
+  "ref": "StationGroupEditForm",
+  "layout": "inline",
+  "eventList": [
+    {
+      "eventType": "load",
+      "type": "http",
+      "config": {
+        "url": "/admin/station-group/getById",
+        "method": "GET"
+      }
+    },
+    {
+      "eventType": "submit-save",
+      "type": "http",
+      "config": {
+        "url": "/admin/station-group/save",
+        "method": "POST"
+      }
+    },
+    {
+      "eventType": "submit-update",
+      "type": "http",
+      "config": {
+        "url": "/admin/station-group/update",
+        "method": "POST"
+      }
+    }
+  ],
+  "fieldList": [
+    {
+      "fieldCode": "id",
+      "fieldName": "主键",
+      "description": "",
+      "fieldType": "text",
+      "required": false,
+      "hidden": true
+    },
+    {
+      "fieldCode": "code",
+      "fieldName": "编码",
+      "description": "",
+      "fieldType": "text",
+      "required": true
+    },
+    {
+      "fieldCode": "name",
+      "fieldName": "名称",
+      "description": "请输入岗位类别名称",
+      "fieldType": "text",
+      "required": true
+    },
+    {
+      "fieldCode": "sort",
+      "fieldName": "排序",
+      "description": "请选择排序",
+      "fieldType": "number",
+      "required": true
+    },
+    {
+      "fieldCode": "status",
+      "fieldName": "状态",
+      "description": "",
+      "fieldType": "switch",
+      "required": true
+    }
+  ]
+}
