@@ -178,6 +178,19 @@ export default defineConfig({
     '__VUE_PROD_HYDRATION_MISMATCH_DETAILS__': false,
   },
   optimizeDeps: {
+    // spark-md5 为纯 CJS 包，依赖扫描偶发未把它纳入预构建，浏览器按 ESM 直载
+    // 原始 UMD 文件时报 "does not provide an export named 'default'"，显式纳入。
+    // 以下为 package.json 中的全部纯 CJS 直接依赖（无 module/exports ESM 入口），
+    // 统一显式纳入预构建，避免扫描遗漏导致浏览器按 ESM 直载原始 CJS 文件而挂载失败。
+    include: [
+      'ace-builds',
+      'dayjs',
+      'lodash',
+      'nprogress',
+      'qs',
+      'spark-md5',
+      'web-storage-cache',
+    ],
     exclude: ['@sparkzxl/ui-components', '@sparkzxl/shared-types', '@sparkzxl/design-tokens'],
   },
   css: {
