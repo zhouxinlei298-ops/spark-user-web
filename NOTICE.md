@@ -1,19 +1,18 @@
-# 版权与使用声明（NOTICE）
+# NOTICE
 
-本项目源代码为开发者 **zhouxinlei** 的个人闭源项目成果，因公司业务场景需要而应用于企业内部系统（本项目覆盖的业务场景为：统一登录基座管理台前端；本仓库为该项目的公司场景部署仓库，对应开源主线仓库为 gitee sparkzxl/spark-user-web）。
+spark-user-web
+Copyright 2026 zhouxinlei
 
-1. **著作权**：本项目全部源代码、文档及其衍生作品的著作权归开发者 zhouxinlei 独家所有。
-2. **专利权**：本项目涉及的技术方案与创新点所对应的专利申请权与专利权归开发者 zhouxinlei 独家所有。
-3. **授权范围与期限**：在 zhouxinlei 任职期间，授权公司在本项目覆盖的业务场景范围内内部使用本项目；zhouxinlei 离职后，该授权继续有效 **2 年**（自离职之日起算），期满自动终止。授权终止后，公司应在合理期限内停止生产使用，并配合完成密钥轮换与部署切换。
-4. **使用限制**：未经 zhouxinlei 事先书面许可，任何组织或个人不得以任何形式复制、传播、分发、修改、反向工程、出租、出售，或用于授权业务场景之外的任何用途，亦不得对外提供商业服务或再授权第三方。
-5. **法律追诉**：任何超出上述授权范围与期限的使用行为，开发者 zhouxinlei 保留依法追究其法律责任的一切权利。
+本项目依据 Apache License 2.0 开源授权，许可证全文见同目录 [LICENSE](./LICENSE)。
 
-本项目为闭源项目，仓库内不适用任何开源许可证。
-## 来源与授权沿革
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
 
-- 本仓内容基线：主线仓（gitee sparkzxl/spark-user-web）`4ab63e6`（应用客户端密钥管理功能基线）。
-- 授权沿革：本场景（公司组织场景）经授权部署上线使用；授权期限与终止条款见上文第 3 条（在职期间 + 离职后 2 年）。
-- 本仓为部署同步渠道，不承载开发：问题修复与功能演进均在主线仓提交，本仓仅接收主线发布的版本里程碑。
-本项目源代码源于 zhouxinlei 的个人项目主线（gitee sparkzxl/spark-user-web，Apache License 2.0）；本仓库为公司场景的闭源应用副本，主线后续是否开源不影响本仓库的闭源授权口径。
+    http://www.apache.org/licenses/LICENSE-2.0
 
-© 2026 zhouxinlei. All rights reserved.
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.

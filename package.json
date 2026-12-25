@@ -3,7 +3,7 @@
   "description": "Spark IAM 统一认证与用户中心管理后台",
   "version": "1.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=20.14.0",
     "pnpm": ">=9.0.0 <=10.31.0",
