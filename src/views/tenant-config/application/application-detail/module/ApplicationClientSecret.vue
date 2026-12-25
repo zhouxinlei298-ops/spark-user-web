@@ -20,6 +20,15 @@
       :show-icon="true"
       title="master 为管理端内置客户端，密钥由部署配置管理，不支持在此生成、轮换或吊销。"
     />
+    <!-- 0014 到期治理：30 天内到期/已到期未轮换的生效密钥提示条（不自动改状态，只提示）。 -->
+    <SpAlert v-if="expiredActiveCount > 0" class="client-secret-expiry-hint" type="error" :show-icon="true" :title="expiredActiveHint" />
+    <SpAlert
+      v-else-if="expiringActiveCount > 0"
+      class="client-secret-expiry-hint"
+      type="warning"
+      :show-icon="true"
+      :title="expiringActiveHint"
+    />
 
     <SpATable
       :data-source="secrets"
@@ -35,7 +44,10 @@
           <SpATag :color="statusColor(record.status)">{{ statusLabel(record.status) }}</SpATag>
         </template>
         <template v-if="column.key === 'column_3_3'">
-          {{ record.expiresAt || '永不过期' }}
+          <div>{{ record.expiresAt || '永不过期' }}</div>
+          <div v-if="remainingLabel(record)" :class="['client-secret-remaining', remainingClass(record)]">
+            {{ remainingLabel(record) }}
+          </div>
         </template>
         <template v-if="column.key === 'column_4_4'">
           <span v-if="builtInManagementClient">—</span>
@@ -65,16 +77,16 @@
           v-if="hasHistory"
           type="warning"
           :show-icon="true"
-          title="轮换影响面：旧密钥立即停止签发新令牌，并保留 24 小时宽限供存量令牌校验后失效；接入方需在此窗口内切换新密钥，否则将认证失败。"
+          title="轮换影响面：旧密钥过渡为 RETIRING 并保留至其到期时间（原到期较晚则保留原到期，再受密钥最长寿命上限约束）；接入方需在窗口内切换新密钥，否则将认证失败。"
         />
         <div class="credential-form">
           <SpAForm :model="issueForm" layout="vertical">
-            <SpAFormItem name="expiresAt" label="到期时间">
+            <SpAFormItem name="expiresAt" label="到期时间" required>
               <SpADatePicker v-model:value="issueForm.expiresAt" show-time value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
             </SpAFormItem>
           </SpAForm>
         </div>
-        <div v-if="hasHistory" class="rotate-hint">误轮换可即时吊销新密钥回滚到旧密钥（旧密钥仍在 24 小时宽限期内）。</div>
+        <div v-if="hasHistory" class="rotate-hint">误轮换可即时吊销新密钥回滚到旧密钥（旧密钥仍在其过渡到期前有效）。</div>
       </div>
       <div class="modal-actions">
         <SpAButton @click="issueVisible = false">取消</SpAButton>
@@ -83,6 +95,7 @@
           :color="hasHistory ? 'danger' : undefined"
           :variant="hasHistory ? 'solid' : undefined"
           :loading="issuing"
+          :disabled="!issueForm.expiresAt"
           @click="issueSecret"
         >
           {{ hasHistory ? '确认轮换' : '确认生成' }}
@@ -93,6 +106,12 @@
     <SpAModal v-model:open="revealedVisible" title="新客户端密钥" :footer="false" :mask-closable="false" @cancel="clearRevealedSecret">
       <div class="credential-dialog">
         <SpAlert type="warning" :show-icon="true" title="请复制并安全保存，此密钥不会再次展示。" />
+        <SpAlert
+          v-if="rotatedOldExpiresAt"
+          type="info"
+          :show-icon="true"
+          :title="`轮换完成：旧密钥仍可用至 ${rotatedOldExpiresAt}（到期后自动失效），请在窗口内替换接入方配置。`"
+        />
         <div class="revealed-secret">
           <SpAInput :value="revealedSecret" readonly />
           <SpCopyText :text="revealedSecret" icon-only />
@@ -183,6 +202,70 @@
   // 精确匹配即可：别名变体由服务端按库中规范标识拒绝，前端不承担该判定。
   const builtInManagementClient = computed(() => props.data === MANAGEMENT_CLIENT_APP_ID);
 
+  // ---- 0014 到期治理：剩余天数 / 到期提示条 / 轮换旧密钥实际到期提示 ----
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const REMIND_WINDOW_DAYS = 30;
+
+  const parseDateTime = (value?: string) => (value ? new Date(value.replace(' ', 'T')).getTime() : NaN);
+
+  const remainingOf = (record: ApplicationClientSecretView) => {
+    const due = parseDateTime(record.expiresAt);
+    if (Number.isNaN(due)) {
+      return null;
+    }
+    const diffDays = (due - Date.now()) / DAY_MS;
+    if (diffDays <= 0) {
+      return { days: 0, expired: true };
+    }
+    return { days: Math.ceil(diffDays), expired: false };
+  };
+
+  const remainingLabel = (record: ApplicationClientSecretView) => {
+    const remaining = remainingOf(record);
+    if (!remaining) {
+      return '';
+    }
+    return remaining.expired ? '已到期' : `剩余 ${remaining.days} 天`;
+  };
+
+  const remainingClass = (record: ApplicationClientSecretView) => {
+    const remaining = remainingOf(record);
+    if (!remaining) {
+      return '';
+    }
+    if (remaining.expired || remaining.days <= 7) {
+      return 'is-danger';
+    }
+    if (remaining.days <= REMIND_WINDOW_DAYS) {
+      return 'is-warning';
+    }
+    return 'is-normal';
+  };
+
+  const activeSecrets = computed(() => secrets.value.filter((secret) => secret.status === 'ACTIVE'));
+  const expiredActiveCount = computed(() => activeSecrets.value.filter((secret) => remainingOf(secret)?.expired).length);
+  const expiringActiveCount = computed(
+    () =>
+      activeSecrets.value
+        .map((secret) => remainingOf(secret))
+        .filter((remaining) => remaining && !remaining.expired && remaining.days <= REMIND_WINDOW_DAYS).length,
+  );
+  const earliestExpiringDate = computed(() => {
+    const dates = secrets.value
+      .filter((secret) => secret.status === 'ACTIVE' && secret.expiresAt)
+      .map((secret) => secret.expiresAt as string);
+    if (dates.length === 0) {
+      return '';
+    }
+    return dates.reduce((left, right) => (parseDateTime(left) <= parseDateTime(right) ? left : right));
+  });
+  const expiredActiveHint = computed(() => `${expiredActiveCount.value} 把生效密钥已到期仍未轮换，应用认证将失败，请尽快轮换。`);
+  const expiringActiveHint = computed(
+    () => `${expiringActiveCount.value} 把生效密钥将在 ${REMIND_WINDOW_DAYS} 天内到期（最早 ${earliestExpiringDate.value}），请及时轮换。`,
+  );
+
+  const rotatedOldExpiresAt = ref('');
+
   const loadSecrets = async () => {
     if (!props.data) {
       return;
@@ -201,6 +284,10 @@
   };
 
   const issueSecret = async () => {
+    if (!issueForm.expiresAt) {
+      Message.warning('到期时间不能为空');
+      return;
+    }
     issuing.value = true;
     try {
       const rotating = hasHistory.value;
@@ -226,6 +313,11 @@
         revealedSecret.value = result.secret;
         revealedVisible.value = true;
         await loadSecrets();
+        // 轮换完成后提示旧密钥的实际到期日（服务端已写 max(原到期, 轮换+宽限)），接入方据此安排切换。
+        if (rotating) {
+          const retiring = secrets.value.find((secret) => secret.status === 'RETIRING');
+          rotatedOldExpiresAt.value = retiring?.expiresAt || '';
+        }
         Message.success(rotating ? '密钥已轮换' : '密钥已生成');
       }
     } finally {
@@ -249,6 +341,7 @@
 
   const clearRevealedSecret = () => {
     revealedSecret.value = '';
+    rotatedOldExpiresAt.value = '';
     revealedVisible.value = false;
   };
 
@@ -291,6 +384,29 @@
 
   .client-secret-managed-hint {
     margin-bottom: 16px;
+  }
+
+  .client-secret-expiry-hint {
+    margin-bottom: 16px;
+  }
+
+  .client-secret-remaining {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.4;
+
+    &.is-danger {
+      color: var(--sp-color-text-danger);
+      font-weight: 600;
+    }
+
+    &.is-warning {
+      color: var(--sp-color-text-warning, #d46b08);
+    }
+
+    &.is-normal {
+      color: var(--sp-color-text-tertiary);
+    }
   }
 
   .credential-dialog {
