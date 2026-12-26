@@ -1,0 +1,395 @@
+/* 开场（exploded）。布局与按钮取自 style.mjs --start 生成的 opening.css，适配三处：
+   字体走 kit 变量；主按钮用页面的唯一强调色；同一套按钮规则也用于页尾「进入管理控制台」。 */
+.ts-exploded {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
+  min-block-size: min(96svh, 78vw);
+  padding: var(--space);
+  gap: clamp(.85rem, 1.65vw, 2rem);
+  align-items: center;
+  grid-template-columns: 2fr 3fr 3fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "menu menu menu"
+    "work work work"
+    "title title context"
+    ". . action";
+}
+.ts-exploded > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+:where(.ts-exploded :is(img, video, canvas, svg:not(.ui-icon))) {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: contain;
+}
+.ts-exploded > .menu {
+  grid-area: menu;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1.35rem;
+  font-size: clamp(1rem, .8rem + .36vw, 1.325rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  justify-content: space-between;
+}
+.ts-exploded > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(2rem, 4.8vw, 6.75rem);
+  font-weight: 635;
+  letter-spacing: -0.024em;
+  line-height: 0.99;
+  justify-self: end;
+  text-align: end;
+}
+.ts-exploded > .work {
+  grid-area: work;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vw;
+}
+.ts-exploded > .context {
+  grid-area: context;
+  font-size: clamp(1.125rem, 1.25vw, 1.5rem);
+  max-inline-size: 41ch;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  align-self: end;
+}
+.ts-exploded > .action {
+  grid-area: action;
+  justify-self: start;
+  min-inline-size: min-content;
+  overflow-wrap: break-word;
+}
+.ts-exploded > .work > * {
+  min-inline-size: 0;
+}
+.ts-exploded > .work > :is(img, svg):not(.ui-icon) {
+  inline-size: auto;
+  block-size: auto;
+  max-block-size: 52svh;
+  margin-inline: auto;
+}
+@media not all and (max-width: 760px) {
+  .ts-exploded > :is(.menu,.context) { min-inline-size: auto; overflow-wrap: break-word; }
+}
+@media (max-width: 760px) {
+  .ts-exploded {
+    grid-template-columns: minmax(min-content,4fr) 6fr;
+    grid-template-rows: 1fr auto 1fr auto;
+    grid-template-areas:
+      "title work"
+      "context work"
+      "action work"
+      "menu menu";
+    min-block-size: auto;
+  }
+  .ts-exploded > .title {
+    font-size: clamp(1.65rem, 8.2vw, 11rem);
+    overflow-wrap: break-word;
+    inline-size: max-content;
+    max-inline-size: min(6.75em,56vw);
+    align-self: end;
+    justify-self: start;
+    text-align: start;
+  }
+  .ts-exploded > .work {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .ts-exploded > .context {
+    overflow-wrap: break-word;
+    max-inline-size: 56vw;
+    align-self: start;
+  }
+  .ts-exploded > .action {
+    box-sizing: border-box;
+    min-inline-size: auto;
+    max-inline-size: 100%;
+    align-self: start;
+  }
+  .ts-exploded > .work > :is(img, svg):not(.ui-icon) {
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 29svh;
+    margin-inline: auto;
+  }
+}
+.ts-exploded {
+  font-family: var(--font-display);
+}
+.ts-exploded > .title {
+  font-family: var(--font-display);
+  font-weight: 520;
+  letter-spacing: normal;
+}
+.ts-exploded > .menu {
+  font-weight: 470;
+  letter-spacing: normal;
+}
+.ts-exploded > .menu > :is([rel~=home],[data-ts-home]) {
+  font-size: clamp(1.375rem, 1rem + 1vw, 2.5rem);
+  font-family: var(--font-display);
+  font-weight: 680;
+  letter-spacing: normal;
+}
+.ts-exploded :where(button, input, select, textarea) {
+  font: inherit;
+}
+.ts-exploded [hidden]:not([hidden="until-found"]) {
+  display: none;
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button {
+  --ts-fill: var(--action);
+  --ts-label: var(--button-text, var(--paper, #fff));
+  display: inline-block;
+  align-content: center;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 2.75rem;
+  min-block-size: 3.125em;
+  padding: .78em min(1.42em, 24px);
+  appearance: none;
+  border: 0;
+  border-radius: .12em;
+  color: var(--ts-label);
+  background: var(--ts-fill);
+  text-decoration: none;
+  font: inherit;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  font-weight: 590;
+  line-height: 1.28;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--ts-fill);
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button:focus-visible {
+  outline: 2px solid #131416;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: .65;
+  filter: grayscale(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button::before {
+    transition: box-shadow 180ms ease-out;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):hover::before {
+    box-shadow: inset 0 0 0 2px var(--ts-fill), inset 0 0 0 3px var(--ts-label);
+  }
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):active::before {
+  transition-duration: 90ms;
+  box-shadow: inset 0 0 0 .19em var(--ts-fill), inset 0 .22em .1em .14em rgb(0 0 0 / .2);
+}
+@supports (background-clip: text) and (-webkit-text-fill-color: transparent) {
+  @media screen and (forced-colors: none) and (hover: hover) and (pointer: fine) {
+    :is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):has(> span:only-child) {
+      padding: 0;
+      background-image: linear-gradient(112deg, var(--ts-label) 50%, var(--ts-fill) 50%);
+      background-repeat: no-repeat;
+      background-size: 220% 220%;
+      background-position: 100% 100%;
+    }
+    :is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):has(> span:only-child) > span {
+      display: block;
+      min-block-size: inherit;
+      align-content: center;
+      box-sizing: border-box;
+      padding: .78em var(--ts-side,min(1.42em, 24px));
+      border: 0;
+      pointer-events: none;
+      background-color: var(--ts-label);
+      background-image: linear-gradient(112deg, var(--ts-fill) 50%, var(--ts-label) 50%);
+      background-repeat: no-repeat;
+      background-size: inherit;
+      background-position: inherit;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    :is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):has(> span:only-child):hover {
+      background-position: 0% 0%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.ts-exploded > .action, .lp-close) > .ts-button:not(:disabled, [aria-disabled="true"]):has(> span:only-child) {
+        transition: background-position 230ms cubic-bezier(.36,.1,.17,1);
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button::before {
+    transition: none !important;
+  }
+}
+@media print {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button {
+    color: black;
+    background: none;
+    border: 1px solid;
+  }
+  :is(.ts-exploded > .action, .lp-close) > .ts-button::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button {
+    color: ButtonText;
+    border: 1px solid;
+    background: ButtonFace;
+    padding-inline: 1em;
+  }
+  :is(.ts-exploded > .action, .lp-close) > .ts-button::before {
+    display: none;
+  }
+  :is(.ts-exploded > .action, .lp-close) > .ts-button:focus-visible {
+    outline-color: Highlight;
+  }
+  :is(.ts-exploded > .action, .lp-close) > .ts-button:is(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+:is(.ts-exploded > .action, .lp-close):has(> .ts-button:only-child) {
+  container: ts-action / inline-size;
+  contain-intrinsic-inline-size: min(11rem, 244px);
+  justify-self: stretch;
+  box-sizing: border-box;
+}
+:is(.ts-exploded > .action, .lp-close) > .ts-button {
+  font-size: clamp(1rem, min(.95rem + .27vw, 7.15cqi), 1.375rem);
+  font-weight: 550;
+  text-wrap: balance;
+}
+@container ts-action (width < 14rem) {
+  :is(.ts-exploded > .action, .lp-close) > .ts-button {
+    --ts-side: clamp(.29em, 12cqi - .8rem, .72em);
+    font-size: 1rem; padding-inline: var(--ts-side);
+  }
+}
+
+/* kit 的 main > :is(section, .section) 给 main 下每个 section 设了 padding: 144px 0，特异性高过技能生成的
+   .ts-exploded；这里以更高的特异性找回开场的四向内边距，并加大窗口组与标题之间的行距。 */
+/* 首屏：比页面底色略深一档的同一色系，最后 160px 平滑过渡到页面底色；全页的细网格底纹铺在 body 上 */
+main > section.ts-exploded {
+  position: relative;
+  padding: var(--space);
+  row-gap: clamp(1.5rem, 3vw, 3.5rem);
+  color: var(--ink);
+  background: linear-gradient(to bottom, var(--lp-hero-bg) calc(100% - 160px), var(--bg));
+}
+/* 桌面端主标题成一行大字（十来个字正好占满标题所在的列） */
+@media (min-width: 761px) {
+  main > section.ts-exploded > .title { font-size: clamp(2.5rem, 5.1vw, 7rem); line-height: 1.04; }
+}
+
+/* ---------- 本页的组装：一个应用窗口的三个部件，沿组装轴（右下）着色，按先后顺序合拢 ----------
+   底层是管理控制台；两张部件卡（登录、授权确认）推开时沿组装轴向右下错开、露出左侧的控制台，
+   合拢后回到中间叠放。部件始终落在底层窗口的边界之内，不压菜单，也不碰下面的标题。 */
+.ts-exploded > .menu > .menu__home { display: inline-flex; align-items: center; gap: 10px; }
+.menu__logo { display: block; flex: none; inline-size: 28px; block-size: 29px; }
+.ts-exploded > .menu > a:not(.menu__home) { font-size: clamp(1rem, 0.8rem + 0.36vw, 1.325rem); font-weight: 500; }
+
+.xas { position: relative; inline-size: min(100%, 60rem); margin-inline: auto; }
+.xas__base { position: relative; inline-size: 100%; }
+/* 底层窗口露出约 400px 高；行数多于露出高度时，底部渐隐 */
+.xas__base > .aw {
+  block-size: clamp(19rem, 50svh, 25rem);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+}
+/* 两张部件卡左右并排，互不遮挡；推开时沿组装轴对称分开（左卡向左上、右卡向右下），都留在底层窗口之内 */
+.xas__part { position: absolute; z-index: 2; inline-size: min(30%, 17.5rem); will-change: transform; }
+.xas__part--a {
+  left: 33%; top: 4%;
+  transform: translate(calc((1 - var(--a, 1)) * -14%), calc((1 - var(--a, 1)) * -3%));
+  filter: drop-shadow(8px 8px 0 rgb(0 0 0 / 9%));
+}
+.xas__part--b {
+  left: 64%; top: 8%;
+  transform: translate(calc((1 - var(--b, 1)) * 14%), calc((1 - var(--b, 1)) * 3%));
+  filter: drop-shadow(14px 14px 0 rgb(0 0 0 / 7%));
+}
+/* 首屏里的窗口与卡片：阴影紧贴边缘。组件库默认的阴影向下偏移三四十像素、再扩散五六十像素，
+   会盖到下方的标题（手机上是下一个窗口的名称）上 */
+.xas .aw.ui-panel,
+.xas .aw--bare .aw__card { box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 20px -10px rgb(0 0 0 / 24%); }
+/* 两个部件只留各自最要紧的几行 */
+.xas__part--a .awc__check, .xas__part--a .awc__links, .xas__part--a .awc__alt,
+.xas__part--b .awc__tip, .xas__part--b .awc__scopes li:nth-child(n+3) { display: none; }
+.xas__name { display: none; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .xas__part { transition: transform 90ms linear; }
+}
+/* 较矮的视口（如 760–860px 高）：收紧开场的行距，让「进入管理控制台」完整留在首屏 */
+@media (max-height: 860px) {
+  main > section.ts-exploded { row-gap: var(--s-5, 24px); }
+}
+
+/* 平板（761–1024px）：底层窗口较窄，部件卡加宽并各减一块，避免被挤得很窄很高、长出窗口压到说明 */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .xas__part { inline-size: min(40%, 15rem); }
+  .xas__part--a { left: 10%; }
+  .xas__part--b { left: 56%; }
+  .xas__part--a .awc__field + .awc__field { display: none; }
+  .xas__part--b .awc__scopes { display: none; }
+}
+
+/* 矮视口：部件不再推开，各减一块，仍留在底层窗口之内 */
+@media (max-height: 759px) and (min-width: 761px) {
+  .xas__part { transform: none; }
+  .xas__part--a .awc__field + .awc__field { display: none; }
+  .xas__part--b .awc__scopes { display: none; }
+}
+
+/* 手机：单列，名称在上、行动紧跟标题；三个部件按名称纵向堆叠，显示静止的组装态 */
+@media (max-width: 760px) {
+  .ts-exploded {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "menu" "title" "context" "action" "work";
+    min-block-size: auto;
+    row-gap: var(--s-4, 16px);
+  }
+  .ts-exploded > .menu { justify-content: space-between; }
+  .ts-exploded > .menu > .menu__home { font-size: 1.125rem; gap: 8px; }
+  .menu__logo { inline-size: 24px; block-size: 25px; }
+  .ts-exploded > .title { inline-size: auto; max-inline-size: none; }
+  .ts-exploded > .context { max-inline-size: none; }
+  .ts-exploded > .work { flex-direction: column; gap: 0; margin-block-start: var(--s-2, 8px); }
+  .xas { display: grid; gap: var(--s-4, 16px); }
+  .xas__base > .aw { block-size: auto; -webkit-mask-image: none; mask-image: none; }
+  .xas__part { position: static; inline-size: 100%; transform: none; filter: none; }
+  .xas__name { display: block; margin-block-end: 6px; }
+}

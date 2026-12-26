@@ -21,3 +21,6 @@ src/**/*.js.map
 
 # 仓库 docs/ 已于 2026-12-15 整体外迁工作区文档库 apollo-user-project/docs/spark-user-web/，独立管理不入库
 docs/
+
+# 落地页（/landing/）设计构建的工作目录：设计方向、分镜与检查产物，不入库
+.taste-skill/

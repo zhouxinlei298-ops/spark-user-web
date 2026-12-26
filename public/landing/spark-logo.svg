@@ -1,0 +1,30 @@
+<svg width="512" height="530" viewBox="0 0 512 530" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="outer-gradient" x1="114" y1="92" x2="386" y2="404" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12BFF1"/>
+      <stop offset="0.37" stop-color="#116BFB"/>
+      <stop offset="0.72" stop-color="#2440EE"/>
+      <stop offset="1" stop-color="#6517EE"/>
+    </linearGradient>
+    <linearGradient id="key-gradient" x1="205" y1="247" x2="308" y2="465" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12BFF1"/>
+      <stop offset="0.38" stop-color="#1954F6"/>
+      <stop offset="1" stop-color="#6819ED"/>
+    </linearGradient>
+    <linearGradient id="shaft-gradient" x1="251" y1="294" x2="275" y2="465" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#132ADE"/>
+      <stop offset="1" stop-color="#181A98"/>
+    </linearGradient>
+    <linearGradient id="left-facet" x1="167" y1="248" x2="242" y2="411" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1655F5"/>
+      <stop offset="1" stop-color="#5721EA"/>
+    </linearGradient>
+  </defs>
+  <path d="M246 66.5C248.9 64.8 252.5 64.8 255.4 66.5L398.9 149.3C410.3 155.8 417.3 168 417.3 181.1V329.4C417.3 345.1 408.9 359.6 395.4 367.4L357.5 406.2L332.1 361.7L354.5 347.3C362.3 342.4 367 333.9 367 324.6V194.2C367 187.6 363.4 181.6 357.7 178.3L251 122.1L135.3 178.3C129.6 181.6 126 187.6 126 194.2V324.6C126 333.9 130.7 342.4 138.5 347.3L160.9 361.7L135.5 406.2L97.6 367.4C84.1 359.6 75.7 345.1 75.7 329.4V181.1C75.7 168 82.7 155.8 94.1 149.3L246 66.5Z" fill="url(#outer-gradient)"/>
+  <path d="M246 66.5C248.9 64.8 252.5 64.8 255.4 66.5L398.9 149.3C410.3 155.8 417.3 168 417.3 181.1V199.1C417.3 186 410.3 173.8 398.9 167.3L255.4 84.5C252.5 82.8 248.9 82.8 246 84.5V66.5Z" fill="#0E9BFA" fill-opacity="0.45"/>
+  <path d="M75.7 181.1C75.7 168 82.7 155.8 94.1 149.3L246 66.5V84.5L103.2 161.8C94.3 167 88.7 176.6 88.7 186.9V326.7C88.7 340.1 95.9 352.6 107.5 359.3L135.5 375.5V406.2L97.6 367.4C84.1 359.6 75.7 345.1 75.7 329.4V181.1Z" fill="#174DF7" fill-opacity="0.42"/>
+  <path d="M247.2 233.7C271 233.7 290.3 253 290.3 276.8C290.3 291.2 283.2 304 272.3 311.8L328.2 428.7L260.4 475.1C252.5 480.5 242 480.5 234.1 475.1L164.1 428.7L220.9 311.5C210.6 303.6 204.1 291 204.1 276.8C204.1 253 223.4 233.7 247.2 233.7Z" fill="url(#key-gradient)"/>
+  <path d="M247.2 233.7C271 233.7 290.3 253 290.3 276.8C290.3 291.2 283.2 304 272.3 311.8L328.2 428.7L260.4 475.1C255.5 478.5 249.3 479.8 243.4 478.9V232.1C244.6 233.2 245.9 233.7 247.2 233.7Z" fill="#4721E6" fill-opacity="0.5"/>
+  <path d="M247.2 276.8L267.1 312.9V456.7L254.1 475.5C251.1 477.8 247.1 479.1 243.4 478.9V276.8H247.2Z" fill="url(#shaft-gradient)"/>
+  <path d="M220.9 311.5L247.2 276.8V424.5L193.3 389.4L164.1 428.7L234.1 475.1C237 477.1 240.2 478.3 243.4 478.9V424.5L220.9 311.5Z" fill="url(#left-facet)" fill-opacity="0.78"/>
+</svg>
