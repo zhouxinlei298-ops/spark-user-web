@@ -365,20 +365,32 @@
   const SPARK_WIDTH = 96;
   const SPARK_HEIGHT = 28;
   const nowFormat = new Intl.NumberFormat('zh-CN');
+  /** 后端把长整数序列化成字符串下发，次数类字段到手是字符串；先转成数再格式化。 */
+  type Numeric = number | string | null | undefined;
+  const toCount = (value: Numeric): number | undefined => {
+    if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return undefined;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  };
   /** 没有取到的数显示为「—」，不回退成 0。 */
-  const formatNow = (value?: number | null) => (typeof value === 'number' && Number.isFinite(value) ? nowFormat.format(value) : '—');
-  const formatNowRate = (value?: number | null) =>
-    typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '—';
+  const formatNow = (value: Numeric) => {
+    const parsed = toCount(value);
+    return parsed === undefined ? '—' : nowFormat.format(parsed);
+  };
+  const formatNowRate = (value: Numeric) => {
+    const parsed = toCount(value);
+    return parsed === undefined ? '—' : parsed.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  };
 
   /** 现在的情况：今日与本月的登录概况。接口没有上期数据，不做环比。 */
   const nowReadings = computed<NowReading[]>(() => {
     const data = securityData.value;
     const pending = Boolean(loading.value);
-    const monthTotal = data?.monthLoginCount ?? 0;
-    const monthSuccess = data?.monthSuccessLoginCount ?? 0;
-    const monthFailed = data?.monthFailedLoginCount ?? 0;
+    const monthTotal = toCount(data?.monthLoginCount) ?? 0;
+    const monthSuccess = toCount(data?.monthSuccessLoginCount) ?? 0;
+    const monthFailed = toCount(data?.monthFailedLoginCount) ?? 0;
     const hasLogin = monthTotal > 0;
-    const trend = pending || !data?.monthLoginTrend?.length ? undefined : data.monthLoginTrend.map((item) => item.totalCount);
+    const trend = pending || !data?.monthLoginTrend?.length ? undefined : data.monthLoginTrend.map((item) => toCount(item.totalCount) ?? 0);
     // 成功率的数值与备注：读取中、本月无登录、正常三种情况分别给出。
     const rateValue = () => {
       if (pending) return '…';
