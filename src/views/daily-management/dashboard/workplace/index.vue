@@ -226,7 +226,7 @@
   import { message as Message } from 'antdv-next';
   import { SpChart, useLoading } from '@sparkzxl/ui-components';
   import dayjs from 'dayjs';
-  import { listApplicationClientSecrets, page as pageApplication } from '@/api/application';
+  import { applicationList, listApplicationClientSecrets } from '@/api/application';
   import { pageIamObservabilityEvents } from '@/api/iam-observability-event';
   import type { ApplicationClientSecretView } from '@/types/application';
   import type { IamObservabilityEventVO } from '@/types/api';
@@ -470,8 +470,10 @@
   const RISK_EVENT_TYPES = AUTH_EVENT_TYPES.filter((item) => item.risk).map((item) => item.value);
   /** 接口不支持按时间过滤，今日口径在最近这些事件里筛；装不下时界面会注明。 */
   const AUTH_EVENT_SAMPLE = 500;
+  /** 审计事件接口每页上限 100（后端 MAX_PAGE_SIZE），超出会被直接拒绝。 */
+  const AUTH_EVENT_PAGE_SIZE = 100;
   /** 客户端密钥只能按应用逐个读取，最多统计这么多应用。 */
-  const SECRET_APP_LIMIT = 30;
+  const SECRET_APP_LIMIT = 50;
   const SECRET_SOON_DAYS = 30;
 
   type LoadState = 'loading' | 'ready' | 'failed';
@@ -508,8 +510,18 @@
     }
     authEventsState.value = 'loading';
     try {
-      const result = await pageIamObservabilityEvents(1, AUTH_EVENT_SAMPLE, { dimension: 'AUTHORIZATION_SERVER' });
-      authEvents.value = result.records ?? [];
+      const query = { dimension: 'AUTHORIZATION_SERVER' };
+      // 每页最多 100 条：先取第一页拿到总数，再按需并发补齐后面的页，最多取到采样上限。
+      const first = await pageIamObservabilityEvents(1, AUTH_EVENT_PAGE_SIZE, query);
+      const total = Number(first.total) || 0;
+      const pages = Math.min(Math.ceil(AUTH_EVENT_SAMPLE / AUTH_EVENT_PAGE_SIZE), Math.ceil(total / AUTH_EVENT_PAGE_SIZE));
+      const rest =
+        pages > 1
+          ? await Promise.all(
+              Array.from({ length: pages - 1 }, (_, index) => pageIamObservabilityEvents(index + 2, AUTH_EVENT_PAGE_SIZE, query)),
+            )
+          : [];
+      authEvents.value = [first, ...rest].flatMap((page) => page.records ?? []);
       authEventsState.value = 'ready';
     } catch {
       authEventsState.value = 'failed';
@@ -523,10 +535,11 @@
     }
     clientSecretsState.value = 'loading';
     try {
-      const result = await pageApplication({ current: 1, size: SECRET_APP_LIMIT }, {});
-      const records: Array<{ appId?: string }> = result.records ?? [];
-      applicationTotal.value = Number(result.total) || records.length;
+      const result = await applicationList({});
+      const records: Array<{ appId?: string }> = Array.isArray(result) ? result : [];
+      applicationTotal.value = records.length;
       const appIds = records
+        .slice(0, SECRET_APP_LIMIT)
         .map((item) => item.appId)
         .filter(Boolean)
         .map(String);
@@ -1223,7 +1236,8 @@
 
   .security-layout {
     display: grid;
-    align-items: center;
+    /* 顶端对齐：左侧没有图时只有一行提示，不应浮到中间。 */
+    align-items: start;
     gap: 24px;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
   }
