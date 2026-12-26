@@ -9,26 +9,29 @@
     />
 
     <SpQueryForm v-model="queryParam" :config="queryFormConfig" reset-trigger-search @event="handleEvent" />
-    <SpTable
-      v-model:page-param="pageParam"
-      :scrollbar="true"
-      :data="records"
-      :loading="Boolean(loading)"
-      :total="total"
-      :config="tableConfig"
-      @event="handleTableEvent"
-    >
-      <template #enabled="{ record }">
-        <SpATag :color="record.enabled ? 'success' : 'default'">{{ record.enabled ? '已启用' : '未启用' }}</SpATag>
-      </template>
-      <template #rpId="{ record }">{{ record.rpId || '—' }}</template>
-      <template #origins="{ record }">
-        <SpASpace v-if="record.origins?.length" wrap>
-          <SpATag v-for="origin in record.origins" :key="origin">{{ origin }}</SpATag>
-        </SpASpace>
-        <span v-else>—</span>
-      </template>
-    </SpTable>
+    <div class="passkey-rp-table">
+      <SpTable
+        v-model:page-param="pageParam"
+        :scrollbar="true"
+        auto-height="container"
+        :data="records"
+        :loading="Boolean(loading)"
+        :total="total"
+        :config="tableConfig"
+        @event="handleTableEvent"
+      >
+        <template #enabled="{ record }">
+          <SpATag :color="record.enabled ? 'success' : 'default'">{{ record.enabled ? '已启用' : '未启用' }}</SpATag>
+        </template>
+        <template #rpId="{ record }">{{ record.rpId || '—' }}</template>
+        <template #origins="{ record }">
+          <SpASpace v-if="record.origins?.length" wrap>
+            <SpATag v-for="origin in record.origins" :key="origin">{{ origin }}</SpATag>
+          </SpASpace>
+          <span v-else>—</span>
+        </template>
+      </SpTable>
+    </div>
 
     <SpAModal v-model:open="editVisible" title="维护 Passkey RP 配置" :width="600" :confirm-loading="saving" @ok="save">
       <SpAForm :model="form" layout="vertical">
@@ -174,7 +177,38 @@
 </script>
 
 <style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body，alert/查询表单固定，表格宿主吃剩余高度；
+  // SpTable 用容器量测（auto-height="container"），禁止 calc(100vh - ...) 视口公式。
+  .passkey-rp-config {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+
+    // SpQueryForm 是 Fragment 根（div.query-form + Divider），class 不透传，用限定直接子代声明固定区。
+    > :deep(.query-form) {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+  }
+
   .page-alert {
+    flex: 0 0 auto;
+    min-width: 0;
     margin-bottom: 12px;
+  }
+
+  .passkey-rp-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 矮视口下容器量测会回退窗口公式，保留宿主滚动入口兜底，分页器不越过卡片底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
   }
 </style>

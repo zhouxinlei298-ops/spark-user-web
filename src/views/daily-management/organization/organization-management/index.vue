@@ -312,10 +312,27 @@
   }
 
   .organization-table-host {
-    flex: 1;
+    // 主从分栏高度补全：右栏 .master-detail__content-body 已由全局 master-detail.less 约束为
+    // flex:1 / min-height:0 的纵向 flex，表格沿用既有宿主在宿主内滚动，这里只对齐契约写法。
+    // 不加 auto-height="container"：宿主带 15px 底部 padding，而 SpTable 容器量测不扣宿主 padding，
+    // 内容多时算出的 body 高度会超出宿主可用空间 13px，形成 body 内滚 + 宿主再滚的双滚动条。
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 0;
     padding: 15px 0;
     overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
+  }
+
+  // SpQueryForm 是 Fragment 根（div.query-form + 分割线），标签上的 class 不会透传；
+  // 这里限定直接子代命中其内部根，作为固定区。
+  .master-detail__content-body > :deep(.query-form) {
+    flex: 0 0 auto;
+    min-width: 0;
   }
 
   .organization-data {

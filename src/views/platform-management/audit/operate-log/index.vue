@@ -2,41 +2,44 @@
   <div class="audit-page">
     <SpQueryForm v-model="queryParam" :config="queryFormConfig" reset-trigger-search @event="handleQueryEvent" />
 
-    <SpTable
-      v-model:page-param="pageParam"
-      :data="tableData"
-      :loading="Boolean(loading)"
-      pagination
-      :total="pageTotal"
-      :config="tableConfig"
-      @event="handleTableEvent"
-    >
-      <template #operator="{ record }">
-        <div class="operator-cell">
-          <span>{{ record.operator || '系统' }}</span>
-          <span v-if="record.operatorId" class="muted-text">{{ record.operatorId }}</span>
-        </div>
-      </template>
-      <template #category="{ record }">
-        <SpATag color="blue">{{ record.category || '-' }}</SpATag>
-      </template>
-      <template #detail="{ record }">
-        <SpATooltip :title="record.detail || '-'">
-          <span class="ellipsis">{{ record.detail || '-' }}</span>
-        </SpATooltip>
-      </template>
-      <template #requestUrl="{ record }">
-        <SpATooltip :title="record.requestUrl || '-'">
-          <span class="ellipsis">{{ record.requestUrl || '-' }}</span>
-        </SpATooltip>
-      </template>
-      <template #consumeTime="{ record }">
-        {{ formatConsumeTime(record.consumeTime) }}
-      </template>
-      <template #result="{ record }">
-        <SpATag :color="resultColor(record as TenantAuditRecord)">{{ record.errorMsg ? '失败' : '成功' }}</SpATag>
-      </template>
-    </SpTable>
+    <div class="audit-page-table">
+      <SpTable
+        v-model:page-param="pageParam"
+        auto-height="container"
+        :data="tableData"
+        :loading="Boolean(loading)"
+        pagination
+        :total="pageTotal"
+        :config="tableConfig"
+        @event="handleTableEvent"
+      >
+        <template #operator="{ record }">
+          <div class="operator-cell">
+            <span>{{ record.operator || '系统' }}</span>
+            <span v-if="record.operatorId" class="muted-text">{{ record.operatorId }}</span>
+          </div>
+        </template>
+        <template #category="{ record }">
+          <SpATag color="blue">{{ record.category || '-' }}</SpATag>
+        </template>
+        <template #detail="{ record }">
+          <SpATooltip :title="record.detail || '-'">
+            <span class="ellipsis">{{ record.detail || '-' }}</span>
+          </SpATooltip>
+        </template>
+        <template #requestUrl="{ record }">
+          <SpATooltip :title="record.requestUrl || '-'">
+            <span class="ellipsis">{{ record.requestUrl || '-' }}</span>
+          </SpATooltip>
+        </template>
+        <template #consumeTime="{ record }">
+          {{ formatConsumeTime(record.consumeTime) }}
+        </template>
+        <template #result="{ record }">
+          <SpATag :color="resultColor(record as TenantAuditRecord)">{{ record.errorMsg ? '失败' : '成功' }}</SpATag>
+        </template>
+      </SpTable>
+    </div>
 
     <SpAModal v-model:open="detailVisible" title="操作审计详情" :width="720" :footer="false" unmount-on-close>
       <SpADescriptions v-if="selected" :column="2" bordered size="small">
@@ -132,8 +135,33 @@
 </script>
 
 <style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body，查询表单固定，表格宿主吃剩余高度；
+  // SpTable 用容器量测（auto-height="container"），禁止 calc(100vh - ...) 视口公式。
   .audit-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
     min-width: 0;
+    min-height: 0;
+  }
+
+  // SpQueryForm 是 Fragment 根（查询区 div + 分隔线），挂 class 不生效；限定直接子代命中其内部查询区。
+  .audit-page > :deep(.query-form) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .audit-page-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 矮视口下容器量测会回退窗口公式（组件库修复待发版），保留宿主滚动入口兜底，分页器不越过卡片底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
   }
 
   .operator-cell {

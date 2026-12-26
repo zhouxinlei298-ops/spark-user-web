@@ -1,48 +1,56 @@
 <template>
   <div class="oss-storage-page">
-    <SpAlert type="info" show-icon title="平台 OSS 配置按用途隔离。停止新写与禁止历史读取独立控制；发布状态按分发目标独立确认。" />
+    <SpAlert
+      type="info"
+      show-icon
+      class="oss-storage-alert"
+      title="平台 OSS 配置按用途隔离。停止新写与禁止历史读取独立控制；发布状态按分发目标独立确认。"
+    />
 
-    <SpATabs v-model:active-key="activeTab" :items="ossTabs">
+    <SpATabs v-model:active-key="activeTab" :items="ossTabs" class="oss-storage-tabs">
       <template #contentRender="{ item }">
         <div v-if="item.key === 'config'" class="tab-panel">
           <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleQueryEvent" />
 
-          <SpTable
-            v-model:page-param="pageParam"
-            :scrollbar="true"
-            :data="records"
-            :loading="Boolean(loading)"
-            pagination
-            :total="pageTotal"
-            :config="tableConfig"
-            @event="handleTableEvent"
-          >
-            <template #purpose="{ record }">
-              <SpATag color="blue">{{ purposeLabel(record.purpose) }}</SpATag>
-            </template>
-            <template #clientType="{ record }">
-              {{ optionLabel(dictionary.clientType, record.clientType) }}
-            </template>
-            <template #access="{ record }">
-              <SpASpace :size="4" wrap>
-                <SpATag :color="record.writeEnabled ? 'success' : 'default'">
-                  {{ record.writeEnabled ? '允许新写' : '停止新写' }}
-                </SpATag>
-                <SpATag :color="record.readEnabled ? 'processing' : 'error'">
-                  {{ record.readEnabled ? '允许读取' : '禁止读取' }}
-                </SpATag>
-              </SpASpace>
-            </template>
-            <template #operation="{ record }">
-              <SpASpace :size="4">
-                <SpAButton type="text" size="small" @click="editData(record as any)">编辑</SpAButton>
-                <SpAButton type="text" size="small" @click="openBucketCheck(record as any)">桶检查</SpAButton>
-                <SpAPopconfirm title="确定删除此未引用配置？" @confirm="deleteData(record as any)">
-                  <SpAButton type="text" danger size="small">删除</SpAButton>
-                </SpAPopconfirm>
-              </SpASpace>
-            </template>
-          </SpTable>
+          <div class="tab-table">
+            <SpTable
+              v-model:page-param="pageParam"
+              :scrollbar="true"
+              auto-height="container"
+              :data="records"
+              :loading="Boolean(loading)"
+              pagination
+              :total="pageTotal"
+              :config="tableConfig"
+              @event="handleTableEvent"
+            >
+              <template #purpose="{ record }">
+                <SpATag color="blue">{{ purposeLabel(record.purpose) }}</SpATag>
+              </template>
+              <template #clientType="{ record }">
+                {{ optionLabel(dictionary.clientType, record.clientType) }}
+              </template>
+              <template #access="{ record }">
+                <SpASpace :size="4" wrap>
+                  <SpATag :color="record.writeEnabled ? 'success' : 'default'">
+                    {{ record.writeEnabled ? '允许新写' : '停止新写' }}
+                  </SpATag>
+                  <SpATag :color="record.readEnabled ? 'processing' : 'error'">
+                    {{ record.readEnabled ? '允许读取' : '禁止读取' }}
+                  </SpATag>
+                </SpASpace>
+              </template>
+              <template #operation="{ record }">
+                <SpASpace :size="4">
+                  <SpAButton type="text" size="small" @click="editData(record as any)">编辑</SpAButton>
+                  <SpAButton type="text" size="small" @click="openBucketCheck(record as any)">桶检查</SpAButton>
+                  <SpAPopconfirm title="确定删除此未引用配置？" @confirm="deleteData(record as any)">
+                    <SpAButton type="text" danger size="small">删除</SpAButton>
+                  </SpAPopconfirm>
+                </SpASpace>
+              </template>
+            </SpTable>
+          </div>
         </div>
 
         <div v-else-if="item.key === 'binding'" class="tab-panel">
@@ -52,37 +60,39 @@
             </span>
             <SpAButton type="primary" @click="editBinding()">新增绑定</SpAButton>
           </div>
-          <SpATable
-            :data-source="bindings"
-            :columns="bindingColumns"
-            :loading="Boolean(loading)"
-            :pagination="{ current: bindingPage.current, pageSize: bindingPage.size, total: bindingTotal, showSizeChanger: true }"
-            :scroll="{ x: 900 }"
-            row-key="id"
-            size="small"
-            @change="onBindingPageChange"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'enabled'">
-                <SpATag :color="record.enabled ? 'success' : 'default'">{{ record.enabled ? '启用' : '停用' }}</SpATag>
+          <div class="tab-table">
+            <SpATable
+              :data-source="bindings"
+              :columns="bindingColumns"
+              :loading="Boolean(loading)"
+              :pagination="{ current: bindingPage.current, pageSize: bindingPage.size, total: bindingTotal, showSizeChanger: true }"
+              :scroll="{ x: 900 }"
+              row-key="id"
+              size="small"
+              @change="onBindingPageChange"
+            >
+              <template #bodyCell="{ column, record }">
+                <template v-if="column.key === 'enabled'">
+                  <SpATag :color="record.enabled ? 'success' : 'default'">{{ record.enabled ? '启用' : '停用' }}</SpATag>
+                </template>
+                <template v-else-if="column.key === 'purpose'">
+                  {{ optionLabel(dictionary.purpose, record.purpose) }}
+                </template>
+                <template v-else-if="column.key === 'operation'">
+                  <SpASpace :size="4">
+                    <SpAButton type="text" size="small" @click="editBinding(record as any)">编辑</SpAButton>
+                    <SpAPopconfirm
+                      v-if="!record.enabled"
+                      title="确定删除此已停用绑定？删除后将入队发布任务收殓快照。"
+                      @confirm="removeBinding(record as any)"
+                    >
+                      <SpAButton type="text" danger size="small">删除</SpAButton>
+                    </SpAPopconfirm>
+                  </SpASpace>
+                </template>
               </template>
-              <template v-else-if="column.key === 'purpose'">
-                {{ optionLabel(dictionary.purpose, record.purpose) }}
-              </template>
-              <template v-else-if="column.key === 'operation'">
-                <SpASpace :size="4">
-                  <SpAButton type="text" size="small" @click="editBinding(record as any)">编辑</SpAButton>
-                  <SpAPopconfirm
-                    v-if="!record.enabled"
-                    title="确定删除此已停用绑定？删除后将入队发布任务收殓快照。"
-                    @confirm="removeBinding(record as any)"
-                  >
-                    <SpAButton type="text" danger size="small">删除</SpAButton>
-                  </SpAPopconfirm>
-                </SpASpace>
-              </template>
-            </template>
-          </SpATable>
+            </SpATable>
+          </div>
         </div>
 
         <div v-else class="tab-panel">
@@ -103,43 +113,45 @@
               <SpAButton @click="editTarget()">新增目标</SpAButton>
             </SpASpace>
           </div>
-          <SpATable
-            :data-source="targets"
-            :columns="targetColumns"
-            :loading="Boolean(loading)"
-            :pagination="{ pageSize: 10 }"
-            :scroll="{ x: 1200 }"
-            :row-key="(record: any) => record.definition.id"
-            size="small"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'identity'"> {{ record.definition.name }} · {{ record.definition.serviceCode }} </template>
-              <template v-else-if="column.key === 'destination'">
-                {{ record.definition.namespaceId || '公共命名空间' }} / {{ record.definition.groupName }} /
-                {{ record.definition.dataId }}
+          <div class="tab-table">
+            <SpATable
+              :data-source="targets"
+              :columns="targetColumns"
+              :loading="Boolean(loading)"
+              :pagination="{ pageSize: 10 }"
+              :scroll="{ x: 1200 }"
+              :row-key="(record: any) => record.definition.id"
+              size="small"
+            >
+              <template #bodyCell="{ column, record }">
+                <template v-if="column.key === 'identity'"> {{ record.definition.name }} · {{ record.definition.serviceCode }} </template>
+                <template v-else-if="column.key === 'destination'">
+                  {{ record.definition.namespaceId || '公共命名空间' }} / {{ record.definition.groupName }} /
+                  {{ record.definition.dataId }}
+                </template>
+                <template v-else-if="column.key === 'scope'">
+                  {{ record.definition.tenantScope === 'ALL' ? '全部租户' : record.definition.tenantIds.join('，') }} ·
+                  {{ record.definition.configIds.length }} 个配置
+                </template>
+                <template v-else-if="column.key === 'status'">
+                  <SpASpace :size="4" wrap>
+                    <SpATag :color="record.definition.enabled ? 'success' : 'default'">
+                      {{ record.definition.enabled ? '启用' : '停用' }}
+                    </SpATag>
+                    <SpATag color="processing">{{ record.publication.status }}</SpATag>
+                    <span class="publication-version">
+                      确认 {{ record.publication.publishedVersion }} / 数据库 {{ record.publication.databaseVersion }}
+                    </span>
+                  </SpASpace>
+                </template>
+                <template v-else-if="column.key === 'operation'">
+                  <SpAButton type="text" size="small" @click="editTarget(record.definition)">编辑</SpAButton>
+                  <SpAButton type="text" size="small" @click="bootTarget(record.definition)">初始化远端</SpAButton>
+                  <SpAButton type="text" size="small" danger @click="removeTarget(record.definition)">删除</SpAButton>
+                </template>
               </template>
-              <template v-else-if="column.key === 'scope'">
-                {{ record.definition.tenantScope === 'ALL' ? '全部租户' : record.definition.tenantIds.join('，') }} ·
-                {{ record.definition.configIds.length }} 个配置
-              </template>
-              <template v-else-if="column.key === 'status'">
-                <SpASpace :size="4" wrap>
-                  <SpATag :color="record.definition.enabled ? 'success' : 'default'">
-                    {{ record.definition.enabled ? '启用' : '停用' }}
-                  </SpATag>
-                  <SpATag color="processing">{{ record.publication.status }}</SpATag>
-                  <span class="publication-version">
-                    确认 {{ record.publication.publishedVersion }} / 数据库 {{ record.publication.databaseVersion }}
-                  </span>
-                </SpASpace>
-              </template>
-              <template v-else-if="column.key === 'operation'">
-                <SpAButton type="text" size="small" @click="editTarget(record.definition)">编辑</SpAButton>
-                <SpAButton type="text" size="small" @click="bootTarget(record.definition)">初始化远端</SpAButton>
-                <SpAButton type="text" size="small" danger @click="removeTarget(record.definition)">删除</SpAButton>
-              </template>
-            </template>
-          </SpATable>
+            </SpATable>
+          </div>
         </div>
       </template>
     </SpATabs>
@@ -231,9 +243,7 @@
   // 存在启用目标才显示「重新发布」；有在途发布任务（PENDING/PUBLISHING）时禁用，避免重复入队。
   const hasEnabledTarget = computed(() => targets.value.some((item) => item.definition.enabled));
   const hasInFlightPublication = computed(() =>
-    targets.value.some(
-      (item) => item.publication.status === 'PENDING' || item.publication.status === 'PUBLISHING',
-    ),
+    targets.value.some((item) => item.publication.status === 'PENDING' || item.publication.status === 'PUBLISHING'),
   );
   const options = ref<OssTargetOptions>({ namespaces: [], groups: [], services: [], tenants: [] });
   const dictionary = ref<OssDictionaryOptions>(EMPTY_OSS_DICTIONARY_OPTIONS);
@@ -423,25 +433,89 @@
 </script>
 
 <style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body，alert 与页签导航固定，页签主体吃剩余高度；
+  // 面板内查询表单/工具条固定，表格宿主吃剩余高度。SpTable 用容器量测（auto-height="container"），
+  // 禁止 calc(100vh - ...) 视口公式。
   .oss-storage-page {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .oss-storage-alert {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  // SpATabs 是单根，class 落在 .ant-tabs；Tabs 未暴露 body 的高度槽位，用单一 :deep 沿「限定直接子代」链
+  // 把高度透传到激活面板（面板动画默认关闭，非激活面板带 .ant-tabs-content-hidden 保持 display:none）。
+  .oss-storage-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+
+    > :deep(.ant-tabs-body-holder) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    > :deep(.ant-tabs-body-holder > .ant-tabs-body) {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    > :deep(.ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content-active) {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
   }
 
   .tab-panel {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    min-height: 0;
     padding-top: 12px;
+
+    // SpQueryForm 是 Fragment 根（div.query-form + Divider），class 不透传，用限定直接子代声明固定区。
+    > :deep(.query-form) {
+      flex: 0 0 auto;
+      min-width: 0;
+    }
   }
 
   .table-toolbar {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .tab-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 矮视口下容器量测会回退窗口公式，保留宿主滚动入口兜底，分页器不越过卡片底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
   }
 
   .toolbar-description {

@@ -1,7 +1,7 @@
 <template>
   <div class="iam-event-page">
     <h2 class="iam-event-title">{{ t('menu.audit_center.iam_observability_event') }}</h2>
-    <SpQueryForm v-model="queryParam" class="iam-event-query" :config="queryFormConfig" @event="handleQueryEvent" />
+    <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleQueryEvent" />
     <div class="iam-event-table">
       <SpTable
         v-model:page-param="pageParam"
@@ -156,7 +156,8 @@
     line-height: 24px;
   }
 
-  .iam-event-query {
+  // SpQueryForm 是多根组件，写在它上的 class 不会生效；用限定直接子代的写法命中组件内部那一层。
+  .iam-event-page > :deep(.query-form) {
     flex: 0 0 auto;
     min-width: 0;
   }

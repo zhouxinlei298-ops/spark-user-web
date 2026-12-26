@@ -1,6 +1,6 @@
 <template>
   <div class="audit-container">
-    <SpQueryForm v-model="queryParam" class="audit-query" :config="queryFormConfig" reset-trigger-search @event="handleQueryEvent" />
+    <SpQueryForm v-model="queryParam" :config="queryFormConfig" reset-trigger-search @event="handleQueryEvent" />
 
     <SpACard v-if="Object.keys(metricsData).length" class="metrics-card">
       <template #title>指标快照</template>
@@ -163,7 +163,8 @@
     padding: 12px;
   }
 
-  .audit-query {
+  /* SpQueryForm 是多根组件，写在它上的 class 不会生效；用限定直接子代的写法命中组件内部那一层。 */
+  .audit-container > :deep(.query-form) {
     flex: 0 0 auto;
     min-width: 0;
   }
@@ -180,10 +181,11 @@
     min-height: 0;
     /* 矮视口下容器量测会回退窗口公式（组件库修复待发版），保留宿主滚动入口兜底，分页器不越过卡片底边。 */
     overflow: auto;
+  }
 
-    /* PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。 */
-    :deep(.ptable-body) {
-      min-width: 0;
-    }
+  /* PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+     本块是纯 CSS，:deep 必须写在顶层：嵌套在宿主规则内会被编译成命中不了的 [data-v] .ptable-body。 */
+  .audit-table :deep(.ptable-body) {
+    min-width: 0;
   }
 </style>

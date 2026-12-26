@@ -5,7 +5,7 @@
       class="catalog-alert"
       title="全局 Scope 目录定义平台可用权限范围。OIDC 标准 Scope（系统锁定）不可修改，可新增自定义 Scope 并配置授权确认行为。"
     />
-    <SpQueryForm v-model="queryParam" class="scope-catalog-query" :config="queryFormConfig" @event="handleEvent" />
+    <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
     <div class="scope-catalog-table">
       <SpTable
         v-model:page-param="pageParam"
@@ -169,7 +169,8 @@
     margin-bottom: 12px;
   }
 
-  .scope-catalog-query {
+  // SpQueryForm 是多根组件，写在它上的 class 不会生效；用限定直接子代的写法命中组件内部那一层。
+  .scope-catalog-page > :deep(.query-form) {
     flex: 0 0 auto;
     min-width: 0;
   }

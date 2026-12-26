@@ -25,3 +25,30 @@
   const activeSubject = ref(SUBJECT_TYPE_NAMES[0].key);
   const subjectTabs = SUBJECT_TYPE_NAMES;
 </script>
+
+<style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body；页签头是固定区，页签内容区吃剩余高度。
+  // SpATabs 是非 flex 约定的中间层，按它的实际 DOM 逐层透传：
+  // .ant-tabs > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content，
+  // 全部限定直接子代，不波及面板内可能出现的其它 Tabs。禁止 calc(100vh - ...) 视口公式。
+  .template-config-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+
+    // scoped 样式里同一条选择器只能有一个 :deep()（写多个时后面的会原样残留，整条规则失效），
+    // 所以把整条直接子代链写进同一个 :deep()。
+    > :deep(.ant-tabs),
+    > :deep(.ant-tabs > .ant-tabs-body-holder),
+    > :deep(.ant-tabs > .ant-tabs-body-holder > .ant-tabs-body),
+    > :deep(.ant-tabs > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content) {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="position-page">
     <div class="position-toolbar">
       <SpAButton type="primary" @click="addData">
         <template #icon><SpIcon name="PlusOutlined" /></template>
@@ -7,16 +7,19 @@
       </SpAButton>
     </div>
     <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
-    <SpTable
-      v-model:page-param="pageParam"
-      :scrollbar="true"
-      :data="tableData"
-      :loading="Boolean(loading)"
-      pagination
-      :total="pageTotal"
-      :config="tableConfig"
-      @event="handleTableEvent"
-    />
+    <div class="position-table">
+      <SpTable
+        v-model:page-param="pageParam"
+        :scrollbar="true"
+        auto-height="container"
+        :data="tableData"
+        :loading="Boolean(loading)"
+        pagination
+        :total="pageTotal"
+        :config="tableConfig"
+        @event="handleTableEvent"
+      />
+    </div>
     <SpEditModal v-model:open="editFormVisible" :title="editFormTitle" :data="editParam" :config="editFormConfig" @event="handleEvent" />
   </div>
 </template>
@@ -104,10 +107,41 @@
 </script>
 
 <style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body，工具条与查询表单固定，表格宿主吃剩余高度；
+  // SpTable 用容器量测（auto-height="container"），禁止 calc(100vh - ...) 视口公式。
+  .position-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
   .position-toolbar {
     display: flex;
     flex: none;
     justify-content: flex-end;
+    min-width: 0;
     padding-bottom: 12px;
+  }
+
+  // SpQueryForm 是 Fragment 根（div.query-form + 分割线），标签上的 class 不会透传；
+  // 这里限定直接子代命中其内部根，作为固定区。
+  .position-page > :deep(.query-form) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .position-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 矮视口下容器量测会回退窗口公式（组件库修复待发版），保留宿主滚动入口兜底，分页器不越过卡片底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
   }
 </style>

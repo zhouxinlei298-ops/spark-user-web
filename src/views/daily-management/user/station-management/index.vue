@@ -62,16 +62,18 @@
       </header>
       <div class="master-detail__content-body">
         <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
-        <SpTable
-          v-model:page-param="pageParam"
-          :scrollbar="true"
-          :data="tableData"
-          :loading="Boolean(loading)"
-          pagination
-          :total="pageTotal"
-          :config="tableConfig"
-          @event="handleTableEvent"
-        />
+        <div class="station-table-host">
+          <SpTable
+            v-model:page-param="pageParam"
+            :scrollbar="true"
+            :data="tableData"
+            :loading="Boolean(loading)"
+            pagination
+            :total="pageTotal"
+            :config="tableConfig"
+            @event="handleTableEvent"
+          />
+        </div>
       </div>
     </section>
     <canvas ref="flowCanvasRef" class="master-detail__flow-canvas" aria-hidden="true"></canvas>
@@ -244,3 +246,27 @@
     afterClose: closeModal,
   });
 </script>
+
+<style scoped lang="less">
+  // 主从分栏高度补全：右栏 .master-detail__content-body 已由全局 master-detail.less 约束为
+  // flex:1 / min-height:0 的纵向 flex，这里只补缺失部分——查询表单固定、表格宿主吃剩余高度后在宿主内滚动。
+  // 不加 auto-height="container"：全局样式在视口 < 992px 时把 .master-detail 设为 flex:none（内容自然高度），
+  // 届时宿主高度由内容决定，SpTable 的容器量测会逐帧把 body 压到 120px 下限。
+  .master-detail__content-body > :deep(.query-form) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .station-table-host {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 表格在宿主内滚动；矮视口下分页器不越过右栏底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
+  }
+</style>

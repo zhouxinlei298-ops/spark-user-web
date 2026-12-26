@@ -1,6 +1,6 @@
 <template>
   <div class="login-log-page">
-    <SpQueryForm v-model="queryParam" class="login-log-query" :config="queryFormConfig" @event="handleEvent" />
+    <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
     <div class="login-log-table">
       <SpTable
         v-model:page-param="pageParam"
@@ -63,7 +63,8 @@
     min-height: 0;
   }
 
-  .login-log-query {
+  // SpQueryForm 是多根组件，写在它上的 class 不会生效；用限定直接子代的写法命中组件内部那一层。
+  .login-log-page > :deep(.query-form) {
     flex: 0 0 auto;
     min-width: 0;
   }
