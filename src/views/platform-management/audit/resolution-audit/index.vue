@@ -1,6 +1,6 @@
 <template>
   <div class="audit-container">
-    <SpQueryForm v-model="queryParam" :config="queryFormConfig" reset-trigger-search @event="handleQueryEvent" />
+    <SpQueryForm v-model="queryParam" class="audit-query" :config="queryFormConfig" reset-trigger-search @event="handleQueryEvent" />
 
     <SpACard v-if="Object.keys(metricsData).length" class="metrics-card">
       <template #title>指标快照</template>
@@ -11,26 +11,29 @@
       </SpADescriptions>
     </SpACard>
 
-    <SpTable
-      v-model:page-param="pageParam"
-      :data="tableData"
-      :loading="Boolean(loading)"
-      pagination
-      :total="pageTotal"
-      :config="tableConfig"
-      @event="handleTableEvent"
-    >
-      <template #source="{ record }">
-        <SpATag :color="sourceColor(record.source)">{{ record.sourceName || record.source }}</SpATag>
-      </template>
-      <template #flow="{ record }">
-        <div>{{ record.flowName || record.flowKey || '-' }}</div>
-        <span v-if="record.flowName && record.flowName !== record.flowKey" class="flow-key">{{ record.flowKey }}</span>
-      </template>
-      <template #result="{ record }">
-        <SpATag :color="resultColor(record.result)">{{ record.resultName || record.result }}</SpATag>
-      </template>
-    </SpTable>
+    <div class="audit-table">
+      <SpTable
+        v-model:page-param="pageParam"
+        auto-height="container"
+        :data="tableData"
+        :loading="Boolean(loading)"
+        pagination
+        :total="pageTotal"
+        :config="tableConfig"
+        @event="handleTableEvent"
+      >
+        <template #source="{ record }">
+          <SpATag :color="sourceColor(record.source)">{{ record.sourceName || record.source }}</SpATag>
+        </template>
+        <template #flow="{ record }">
+          <div>{{ record.flowName || record.flowKey || '-' }}</div>
+          <span v-if="record.flowName && record.flowName !== record.flowKey" class="flow-key">{{ record.flowKey }}</span>
+        </template>
+        <template #result="{ record }">
+          <SpATag :color="resultColor(record.result)">{{ record.resultName || record.result }}</SpATag>
+        </template>
+      </SpTable>
+    </div>
 
     <SpAModal v-model:open="detailVisible" title="解析审计详情" :width="680" :footer="false" unmount-on-close>
       <SpADescriptions v-if="selected" :column="2" bordered size="small">
@@ -148,14 +151,39 @@
 </style>
 
 <style scoped>
+  /* 列表页高度契约：页面根填满 Card body，查询表单与指标快照固定，表格宿主吃剩余高度；
+     SpTable 用容器量测（auto-height="container"），禁止 calc(100vh - ...) 视口公式。 */
   .audit-container {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+    min-height: 0;
     padding: 12px;
   }
+
+  .audit-query {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
   .metrics-card {
+    flex: 0 0 auto;
     max-height: 200px;
     overflow-y: auto;
+  }
+
+  .audit-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    /* 矮视口下容器量测会回退窗口公式（组件库修复待发版），保留宿主滚动入口兜底，分页器不越过卡片底边。 */
+    overflow: auto;
+
+    /* PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。 */
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
   }
 </style>
