@@ -773,8 +773,10 @@
   }
 
   .welcome-overview {
-    display: grid;
-    gap: 8px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--sp-color-surface-container);
+    box-shadow: 0 2px 10px rgba(29, 33, 41, 0.06);
   }
 
   /* 欢迎区 */
@@ -786,7 +788,6 @@
     overflow: hidden;
     min-height: 176px;
     padding: var(--sp-size-6) var(--sp-size-8);
-    border-radius: 10px;
     color: #fff;
     background: linear-gradient(108deg, #06182f 0%, #0a3568 52%, #0f5aa8 100%);
   }
@@ -951,9 +952,8 @@
     display: grid;
     gap: 16px;
     padding: 16px;
-    border: 1px solid var(--sp-color-border-default);
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(34, 60, 104, 0.04);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
