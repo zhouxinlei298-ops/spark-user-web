@@ -7,58 +7,56 @@
       是不可恢复终态。"
     />
 
-    <SpACard>
-      <div class="table-toolbar">
-        <SpASpace>
-          <SpAButton type="primary" :loading="Boolean(loading)" @click="fetchData">刷新</SpAButton>
-        </SpASpace>
-        <SpAButton type="primary" @click="openPublishModal">发布签名密钥</SpAButton>
-      </div>
+    <div class="table-toolbar">
+      <SpASpace>
+        <SpAButton type="primary" :loading="Boolean(loading)" @click="fetchData">刷新</SpAButton>
+      </SpASpace>
+      <SpAButton type="primary" @click="openPublishModal">发布签名密钥</SpAButton>
+    </div>
 
-      <SpATable
-        :data-source="records"
-        :loading="Boolean(loading)"
-        :pagination="false"
-        :scroll="{ x: 1520 }"
-        row-key="id"
-        size="small"
-        :columns="migratedTableColumns11"
-      >
-        <template #bodyCell="{ record, column }">
-          <template v-if="column.key === 'column_4_1'">
-            <SpATag :color="stateColor(record.state)">{{ stateLabel(record.state) }}</SpATag>
-          </template>
-          <template v-if="column.key === 'column_8_2'">
-            {{ record.retiredAt || record.revokedAt || '-' }}
-          </template>
-          <template v-if="column.key === 'column_10_3'">
-            <SpASpace :size="4">
-              <SpAButton
-                v-if="record.state === 'PUBLISHED' || record.state === 'RETIRED'"
-                type="text"
-                size="small"
-                @click="openLifecycleAction(record as any, 'activate')"
-              >
-                激活
-              </SpAButton>
-              <SpATooltip v-if="record.state === 'ACTIVE'" title="先激活替换 Key；旧 ACTIVE Key 会自动退役。">
-                <SpAButton type="text" size="small" disabled>退役</SpAButton>
-              </SpATooltip>
-              <SpAButton
-                v-if="record.state === 'PUBLISHED' || record.state === 'RETIRED'"
-                type="text"
-                danger
-                size="small"
-                @click="openLifecycleAction(record as any, 'revoke')"
-              >
-                撤销
-              </SpAButton>
-              <SpATag v-if="record.state === 'REVOKED'" color="default">终态</SpATag>
-            </SpASpace>
-          </template>
+    <SpATable
+      :data-source="records"
+      :loading="Boolean(loading)"
+      :pagination="false"
+      :scroll="{ x: 1520 }"
+      row-key="id"
+      size="small"
+      :columns="migratedTableColumns11"
+    >
+      <template #bodyCell="{ record, column }">
+        <template v-if="column.key === 'column_4_1'">
+          <SpATag :color="stateColor(record.state)">{{ stateLabel(record.state) }}</SpATag>
         </template>
-      </SpATable>
-    </SpACard>
+        <template v-if="column.key === 'column_8_2'">
+          {{ record.retiredAt || record.revokedAt || '-' }}
+        </template>
+        <template v-if="column.key === 'column_10_3'">
+          <SpASpace :size="4">
+            <SpAButton
+              v-if="record.state === 'PUBLISHED' || record.state === 'RETIRED'"
+              type="text"
+              size="small"
+              @click="openLifecycleAction(record as any, 'activate')"
+            >
+              激活
+            </SpAButton>
+            <SpATooltip v-if="record.state === 'ACTIVE'" title="先激活替换 Key；旧 ACTIVE Key 会自动退役。">
+              <SpAButton type="text" size="small" disabled>退役</SpAButton>
+            </SpATooltip>
+            <SpAButton
+              v-if="record.state === 'PUBLISHED' || record.state === 'RETIRED'"
+              type="text"
+              danger
+              size="small"
+              @click="openLifecycleAction(record as any, 'revoke')"
+            >
+              撤销
+            </SpAButton>
+            <SpATag v-if="record.state === 'REVOKED'" color="default">终态</SpATag>
+          </SpASpace>
+        </template>
+      </template>
+    </SpATable>
 
     <SpAModal v-model:open="publishVisible" title="发布签名密钥" :width="620" :footer="false">
       <SpAForm :model="publishForm" layout="vertical">
