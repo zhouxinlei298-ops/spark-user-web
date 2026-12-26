@@ -1,16 +1,19 @@
 <template>
-  <div>
-    <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
-    <SpTable
-      v-model:page-param="pageParam"
-      :scrollbar="true"
-      :data="tableData"
-      :loading="Boolean(loading)"
-      pagination
-      :total="pageTotal"
-      :config="tableConfig"
-      @event="handleTableEvent"
-    />
+  <div class="login-log-page">
+    <SpQueryForm v-model="queryParam" class="login-log-query" :config="queryFormConfig" @event="handleEvent" />
+    <div class="login-log-table">
+      <SpTable
+        v-model:page-param="pageParam"
+        :scrollbar="true"
+        auto-height="container"
+        :data="tableData"
+        :loading="Boolean(loading)"
+        pagination
+        :total="pageTotal"
+        :config="tableConfig"
+        @event="handleTableEvent"
+      />
+    </div>
   </div>
 </template>
 
@@ -48,3 +51,33 @@
     search: fetchData,
   });
 </script>
+
+<style scoped lang="less">
+  // 列表页高度契约：页面根填满 Card body，查询表单固定，表格宿主吃剩余高度；
+  // SpTable 用容器量测（auto-height="container"），禁止 calc(100vh - ...) 视口公式。
+  .login-log-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .login-log-query {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .login-log-table {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    // 矮视口下容器量测会回退窗口公式（组件库修复待发版），保留宿主滚动入口兜底，分页器不越过卡片底边。
+    overflow: auto;
+
+    // PTable 未对外暴露 body 根的 class/styles 槽位；这里是 flex 容器防溢出约束，不覆盖组件内部视觉。
+    :deep(.ptable-body) {
+      min-width: 0;
+    }
+  }
+</style>
