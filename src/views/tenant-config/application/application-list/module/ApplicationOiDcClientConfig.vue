@@ -1,6 +1,6 @@
 <template>
   <section class="oidc-client-config">
-    <SpAlert type="info" class="oidc-intro" title="Authora 身份认证默认使用 OIDC（OpenID Connect）协议。">
+    <SpAlert type="info" class="oidc-intro" title="Spark统一认证管理平台默认使用 OIDC（OpenID Connect）协议。">
       <template #icon>
         <SpIcon name="icon-exclamation-circle-fill" />
       </template>

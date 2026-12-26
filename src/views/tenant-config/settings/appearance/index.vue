@@ -46,7 +46,7 @@
                     v-model:value="form.base.displayName"
                     :max-length="limits.displayName || 80"
                     show-count
-                    placeholder="Apollo Identity"
+                    placeholder="Spark统一认证管理平台"
                   />
                 </SpAFormItem>
                 <SpAFormItem label="受控 Logo" extra="仅允许 PNG、JPEG、WebP，最大 2MB；保存前仍会做租户归属校验。">
@@ -383,7 +383,7 @@
           </header>
           <button class="preview-thumb" type="button" aria-label="放大查看当前草稿预览" @click="previewModalVisible = true">
             <AuthPagePreview
-              :display-name="form.base.displayName || 'Apollo Identity'"
+              :display-name="form.base.displayName || 'Spark统一认证管理平台'"
               :title="form.base.content['zh-CN']['login.title'] || '统一身份登录'"
               :description="form.base.content['zh-CN']['login.description'] || '使用统一身份继续访问授权应用'"
               :portal="basePortalLayout"
@@ -433,7 +433,7 @@
       <div class="preview-canvas">
         <p class="preview-canvas-caption"> 渲染范围：{{ previewPageLabel }}（模拟认证页外壳，不含真实认证逻辑） </p>
         <AuthPagePreview
-          :display-name="form.base.displayName || 'Apollo Identity'"
+          :display-name="form.base.displayName || 'Spark统一认证管理平台'"
           :title="form.base.content['zh-CN']['login.title'] || '统一身份登录'"
           :description="form.base.content['zh-CN']['login.description'] || '使用统一身份继续访问授权应用'"
           :page="previewPage"
@@ -574,7 +574,7 @@
     return {
       schemaVersion: '2026-11',
       base: {
-        displayName: 'Apollo Identity',
+        displayName: 'Spark统一认证管理平台',
         tokens: {
           primaryColor: '#2563eb',
           accentColor: '#0f766e',
@@ -590,12 +590,12 @@
           'zh-CN': {
             'login.title': '统一身份登录',
             'login.description': '使用统一身份继续访问授权应用',
-            'footer.copyright': 'Apollo Identity',
+            'footer.copyright': 'Spark统一认证管理平台',
           },
           'en-US': {
             'login.title': 'Sign in',
             'login.description': 'Continue with your identity',
-            'footer.copyright': 'Apollo Identity',
+            'footer.copyright': 'Spark统一认证管理平台',
           },
         },
         slots: {},

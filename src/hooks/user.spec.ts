@@ -41,7 +41,7 @@ describe('management logout navigation', () => {
   });
 
   it('navigates to an internal HTTP Provider for K8s deployments', async () => {
-    const logoutUri = 'http://spark-user-web.apollo-test.svc.cluster.local/api/oauth/logout?state=opaque';
+    const logoutUri = 'http://spark-user-web.demo-test.svc.cluster.local/api/oauth/logout?state=opaque';
     mocks.initiate.mockResolvedValue({ logoutUri });
 
     await useUser().logout();

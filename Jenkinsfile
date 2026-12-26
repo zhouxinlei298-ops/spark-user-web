@@ -39,9 +39,9 @@ pipeline {
                 script {
                     withCredentials([usernamePassword(credentialsId: 'aliyunRegistry-cr', passwordVariable: 'passwd', usernameVariable: 'username')]) {
                         sh """
-                            docker login -u ${username} -p ${passwd} cngongbao-registry.cn-hangzhou.cr.aliyuncs.com
-                            docker build --network host -t cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/${env.JOB_BASE_NAME}:${IMAGE_TAG} .
-                            docker push cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/${env.JOB_BASE_NAME}:${IMAGE_TAG}
+                            docker login -u ${username} -p ${passwd} registry.cn-hangzhou.aliyuncs.com
+                            docker build --network host -t registry.cn-hangzhou.aliyuncs.com/sparkzxl/${env.JOB_BASE_NAME}:${IMAGE_TAG} .
+                            docker push registry.cn-hangzhou.aliyuncs.com/sparkzxl/${env.JOB_BASE_NAME}:${IMAGE_TAG}
                         """
                     }
                 }
@@ -51,7 +51,7 @@ pipeline {
         stage('Cleanup') {
             steps {
                 script {
-                    sh "docker rmi cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/${env.JOB_BASE_NAME}:${IMAGE_TAG}"
+                    sh "docker rmi registry.cn-hangzhou.aliyuncs.com/sparkzxl/${env.JOB_BASE_NAME}:${IMAGE_TAG}"
                 }
             }
         }

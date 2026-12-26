@@ -194,7 +194,7 @@
   const route = useRoute();
   const resolveMasterAuthPageAppearance = () => ({
     ...resolveAuthPageAppearance(masterAuthPageAppearance as AuthPageAppearance),
-    displayName: `${appName}统一认证平台`,
+    displayName: appName,
   });
   const appearance = ref<ResolvedAuthPageAppearance>(DEFAULT_AUTH_PAGE_APPEARANCE);
   const isPortalLayout = computed(() => appearance.value.layout === 'PORTAL_FORM');
@@ -299,7 +299,7 @@
       const tenant = resolveAppearanceTenant(route.params.tenant, props.appearanceTenant);
       if (!tenant) {
         // 无租户兜底路由（/auth/error、/auth/logout-confirm 裸路径，含非法租户参数）：
-        // 不可解析租户外观时统一走 master 平台布局（2026-12-04 用户裁决），不再回落 Apollo Identity 默认。
+        // 不可解析租户外观时统一走 master 平台布局（2026-12-04 用户裁决），不再回落默认品牌名。
         appearance.value = resolveMasterAuthPageAppearance();
         appearanceResolved.value = true;
         syncAuthPageTitle();

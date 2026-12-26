@@ -50,7 +50,7 @@ const SLOT_PROPS: Record<string, Set<string>> = {
 };
 
 export const DEFAULT_AUTH_PAGE_APPEARANCE: ResolvedAuthPageAppearance = {
-  displayName: 'Apollo Identity',
+  displayName: 'Spark统一认证管理平台',
   title: '统一身份登录',
   description: '使用统一身份继续访问授权应用',
   primaryColor: '#2563eb',

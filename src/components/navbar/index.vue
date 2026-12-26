@@ -2,7 +2,7 @@
   <SpNavBar @toggle-sider="toggleMobileMenu" @go-home="goHome">
     <template #brand>
       <SpSvgIcon class="brand-mark" name="logo" :width="30" :height="31" />
-      <span class="brand-name">{{ appName }} IAM 管理中心</span>
+      <span class="brand-name">{{ appName }}</span>
     </template>
     <template #context>
       <TenantContextSwitcher />

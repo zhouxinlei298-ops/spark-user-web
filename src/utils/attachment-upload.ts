@@ -32,7 +32,7 @@ const readPayload = (response: unknown): AttachmentUploadPayload => {
 };
 
 /**
- * Apollo User Center 上传演练适配器。
+ * 统一认证管理平台上传演练适配器。
  *
  * 服务端返回短期 `fileUrl` 的同时返回 `attachmentReference`；这里把后者作为持久化值，
  * 前者只留给当前渲染，避免签名 URL 意外落库。

@@ -8,7 +8,7 @@
               <span class="hero-orbit" aria-hidden="true"></span>
               <div class="hero-copy">
                 <div class="welcome-text">{{ heroGreeting }}</div>
-                <div class="hero-title">{{ appName }} 统一身份平台</div>
+                <div class="hero-title">{{ appName }}</div>
                 <div class="hero-desc">
                   面向多租户、多应用、多身份源的统一身份与访问管理平台，提供认证、授权、审计、安全治理与平台运营能力。
                 </div>

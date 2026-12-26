@@ -5,9 +5,9 @@ const appSettings: GlobalConfig = {
   // 生产环境构建文件的目录名
   outputDir: 'dist',
   // 标题 （包括初次加载雪花屏的标题 页面的标题 浏览器的标题）
-  title: 'Authora',
+  title: 'Spark统一认证管理平台',
   // 简写
-  abbreviation: 'Authora',
+  abbreviation: 'Spark',
   // 开发环境端口号
   devPort: 3000,
   // 缓存路由的最大数量
@@ -39,7 +39,7 @@ const appSettings: GlobalConfig = {
   },
   // 登录页视觉与文案配置
   login: {
-    eyebrow: 'Apollo IAM · 统一身份认证',
+    eyebrow: 'Spark IAM · 统一身份认证',
     headline: '统一身份，安全访问每个应用',
     benefits: [
       { label: '统一身份管理', detail: '一个账号访问所有业务应用', icon: 'safe' },

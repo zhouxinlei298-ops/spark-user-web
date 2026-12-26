@@ -1,8 +1,8 @@
 #! /bin/bash
-docker build -t cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/spark-user-web:20250326134400-master-232b37c
+docker build -t registry.cn-hangzhou.aliyuncs.com/sparkzxl/spark-user-web:20250326134400-master-232b37c
 
-docker login -u **** -p **** cngongbao-registry.cn-hangzhou.cr.aliyuncs.com
+docker login -u **** -p **** registry.cn-hangzhou.aliyuncs.com
 
-docker push cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/spark-user-web:20250326134400-master-232b37c
+docker push registry.cn-hangzhou.aliyuncs.com/sparkzxl/spark-user-web:20250326134400-master-232b37c
 
-docker rmi cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/snapshot/spark-user-web:
+docker rmi registry.cn-hangzhou.aliyuncs.com/sparkzxl/spark-user-web:

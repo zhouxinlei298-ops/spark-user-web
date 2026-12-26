@@ -6,4 +6,4 @@ services:
     ports:
       - 8080:80
     environment:
-      PROXY_PASS_URL: http://spark-iam-server.apollo-dev.svc.cluster.local
+      PROXY_PASS_URL: http://spark-iam-server:8701

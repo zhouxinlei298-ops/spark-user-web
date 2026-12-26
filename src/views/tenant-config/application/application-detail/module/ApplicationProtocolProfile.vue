@@ -158,12 +158,12 @@
   );
 
   const profileLabel = (value: string) =>
-    ({ 'apollo-projected': 'Apollo 投影接入', 'standard-jwt-oidc': '标准 JWT/OIDC', 'introspection-only': '仅内省' })[value] || value;
+    ({ 'apollo-projected': 'Spark 投影接入', 'standard-jwt-oidc': '标准 JWT/OIDC', 'introspection-only': '仅内省' })[value] || value;
   const profileTagColor = (value: string) =>
     ({ 'apollo-projected': 'purple', 'standard-jwt-oidc': 'blue', 'introspection-only': 'orange' })[value] || 'default';
   const profileDescription = (value: string) =>
     ({
-      'apollo-projected': '第三方 userinfo 走 Apollo 投影 + 受信 introspection，Discovery/JWKS 归 SparkIAM issuer 所有。',
+      'apollo-projected': '第三方 userinfo 走 Spark 投影 + 受信 introspection，Discovery/JWKS 归 SparkIAM issuer 所有。',
       'standard-jwt-oidc': '标准 JWT 受众策略：resource 参数即受众，非法 resource 按 invalid_target 拒绝。',
       'introspection-only': '仅提供受信 introspection，不签发面向第三方的 JWT 受众。',
     })[value] || '协议档案值不在已知集合，运行期按部署默认策略处理。';

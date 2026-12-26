@@ -1,4 +1,4 @@
-FROM cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/base/node:20.14.0-alpine3.20 AS build-stage
+FROM node:20.14.0-alpine3.20 AS build-stage
 
 WORKDIR /app
 
@@ -23,7 +23,7 @@ COPY . /app
 # 构建主项目
 RUN pnpm run build
 
-FROM cngongbao-registry.cn-hangzhou.cr.aliyuncs.com/base/nginx:1.30.1stable AS production-stage
+FROM nginx:1.30.1-alpine AS production-stage
 COPY --from=build-stage /app/dist /usr/share/nginx/html
 COPY default.conf.template /etc/nginx/templates/
 

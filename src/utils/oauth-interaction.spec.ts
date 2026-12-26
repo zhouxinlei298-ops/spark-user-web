@@ -113,7 +113,7 @@ describe('OAuth authorization result navigation', () => {
   it('allows HTTP callback hosts for internal deployments', () => {
     const { assign } = stubWindow();
 
-    navigateToAuthorizationLocation('http://spark-user-web.apollo-dev.svc.cluster.local/oauth/callback');
+    navigateToAuthorizationLocation('http://spark-user-web.demo-dev.svc.cluster.local/oauth/callback');
     navigateToAuthorizationLocation('http://internal.example/oauth/callback');
 
     expect(assign).toHaveBeenCalledTimes(2);
@@ -122,7 +122,7 @@ describe('OAuth authorization result navigation', () => {
   it('still rejects malformed callback URLs', () => {
     stubWindow();
 
-    expect(() => navigateToAuthorizationLocation('http://spark-user-web.apollo-dev.svc.cluster.local@evil.example/oauth/callback')).toThrow(
+    expect(() => navigateToAuthorizationLocation('http://spark-user-web.demo-dev.svc.cluster.local@evil.example/oauth/callback')).toThrow(
       '不安全的跳转地址',
     );
     expect(() => navigateToAuthorizationLocation('file:///tmp/redirect')).toThrow('不安全的跳转地址');

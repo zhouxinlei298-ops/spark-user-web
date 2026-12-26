@@ -1,8 +1,8 @@
 # spark-user-web
 
-> Authora 统一认证中心前端：Vue 3 单应用管理后台 + OAuth/OIDC 认证交互页
+> Spark统一认证管理平台前端：Vue 3 单应用管理后台 + OAuth/OIDC 认证交互页
 
-`spark-user-web` 是统一认证与用户中心平台的浏览器端应用，与 [`spark-iam-server`](../spark-iam-server) 配套使用。它同时提供 IAM 管理控制台和租户认证交互页，后端通过 BFF 会话承接 Cookie、CSRF、租户切换和管理 API 边界。本项目基于 [arco-design-pro-vue](https://github.com/arco-design/arco-design-pro) / vue-admin-arco 二次开发。
+`spark-user-web` 是Spark统一认证管理平台的浏览器端应用，与 [`spark-iam-server`](../spark-iam-server) 配套使用。它同时提供 IAM 管理控制台和租户认证交互页，后端通过 BFF 会话承接 Cookie、CSRF、租户切换和管理 API 边界。本项目基于 [arco-design-pro-vue](https://github.com/arco-design/arco-design-pro) / vue-admin-arco 二次开发。
 
 当前仓库是一个独立 Git 仓库中的单应用，不是 pnpm workspace；共享组件源码维护在相邻的 [`sparkzxl-component-library`](../sparkzxl-component-library) 仓库。
 
@@ -10,7 +10,7 @@
 
 - **框架**：Vue 3（Composition API）+ TypeScript
 - **构建**：Vite 5
-- **UI**：Arco Design Vue 2
+- **UI**：antdv-next（Ant Design Vue 底座）+ 组件库 `@sparkzxl/ui-components`
 - **状态管理**：Pinia
 - **路由**：Vue Router 4
 - **样式**：Less + CSS Modules
@@ -41,9 +41,9 @@ spark-user-web/
 默认依赖来自 `package.json` 中的已发布版本：
 
 ```json
-"@sparkzxl/ui-components": "2.0.1",
-"@sparkzxl/shared-types": "2.0.1",
-"@sparkzxl/design-tokens": "2.0.1"
+"@sparkzxl/ui-components": "2.4.1",
+"@sparkzxl/shared-types": "2.4.1",
+"@sparkzxl/design-tokens": "2.4.1"
 ```
 
 需要组件库源码热更新时，执行 `pnpm dev:link`，或设置 `VITE_LINK_COMPONENTS` 指向 `../sparkzxl-component-library`；该模式是跨仓库联调，不会改变本仓库的依赖边界。
@@ -56,27 +56,27 @@ spark-user-web/
 | pnpm    | `>= 9.0.0 且 <= 10.31.0` |
 
 公共依赖走公共镜像（`registry.npmmirror.com`）；`@sparkzxl` 发布包走 Nexus
-（`http://t.cngongbao.com:10003/repository/local-npm/`）。
+（地址在项目 `.npmrc` 的 `@sparkzxl:registry` 中配置，示例为 `https://npm.example.com/repository/local-npm/`，请替换为你自己的包仓库）。
 
 项目已入库的 `.npmrc` 只包含仓库地址，直接执行 `pnpm install` 即可；后续
-`@sparkzxl/*` 发布包统一从上述 `local-npm` 仓库安装。认证信息禁止写入项目 `.npmrc`。
+`@sparkzxl/*` 发布包统一从你配置的包仓库安装。认证信息禁止写入项目 `.npmrc`。
 如果环境要求认证，在用户级 `~/.npmrc` 添加以下配置（参见 `.npmrc.example`），
 并通过环境变量注入凭据：
 
 ```ini
-//t.cngongbao.com:10003/repository/local-npm/:_auth=${NPM_AUTH}
+//npm.example.com/repository/local-npm/:_auth=${NPM_AUTH}
 ```
 
 ```bash
 export NPM_AUTH=<Base64 编码的 Nexus username:password>
 ```
 
-首次安装需确保内网/VPN 可达。
+首次安装需能访问 @sparkzxl 包仓库。
 
 ## Docker 镜像构建
 
 Dockerfile 使用入库的 `.npmrc.docker` 配置仓库地址，不需要在 CI 检出后生成 `.npmrc`。
-该 Nexus 当前允许匿名读取发布包，默认构建命令为：
+若包仓库允许匿名读取发布包，默认构建命令为：
 
 ```bash
 DOCKER_BUILDKIT=1 docker build -t spark-user-web:local .
@@ -165,7 +165,7 @@ OAuth/OIDC 本地交互页默认也使用 `http://localhost:3000`。若需改用
 ## 构建与部署
 
 - **Docker**：多阶段构建（Node + pnpm 构建产物 → Nginx 提供静态服务），代理地址可通过 `PROXY_PASS_URL` 配置，见 `Dockerfile`、`default.conf.template`、`docker-compose.yaml`。
-- **镜像推送**：`build.sh` 构建并推送至阿里云容器镜像服务（`cngongbao-registry.../snapshot/spark-user-web`）。
+- **镜像推送**：`build.sh` 构建并推送至阿里云容器镜像服务个人仓库（`registry.cn-hangzhou.aliyuncs.com/sparkzxl/spark-user-web`）。
 - **CI**：`Jenkinsfile` 定义流水线。
 
 生产构建是 `vue-tsc --noEmit --skipLibCheck` 加 `vite build`；Docker 使用 Node 构建阶段和 Nginx 运行阶段。组件库的构建和发布属于相邻的 `sparkzxl-component-library` 仓库，不在本仓库执行。
