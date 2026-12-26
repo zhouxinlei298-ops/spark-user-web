@@ -90,6 +90,7 @@
     "stylelint": "^14.13.0",
     "stylelint-config-prettier": "^9.0.3",
     "stylelint-config-rational-order": "^0.1.2",
+    "stylelint-config-recommended": "^9.0.0",
     "stylelint-config-recommended-vue": "^1.4.0",
     "stylelint-config-standard": "^29.0.0",
     "stylelint-order": "^5.0.0",
@@ -103,6 +104,12 @@
     "vite-svg-loader": "^5.1.0",
     "vitest": "1.6.1",
     "vue-eslint-parser": "^10.2.0",
-    "vue-tsc": "^2.2.2"
+    "vue-tsc": "^2.2.2",
+    "postcss-less": "^3.1.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "stylelint-config-html": "1.1.0"
+    }
   }
 }
