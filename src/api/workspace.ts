@@ -4,6 +4,7 @@
 import { httpClient } from '@sparkzxl/ui-components';
 import type {
   AuthAccessStats,
+  AuthSecurityStats,
   EnterpriseStats,
   OrganizationStats,
   SecurityStats,
@@ -16,6 +17,7 @@ import type {
 
 export type {
   AuthAccessStats,
+  AuthSecurityStats,
   EnterpriseStats,
   LoginTrend,
   OrganizationStats,
@@ -34,6 +36,7 @@ const api = {
   workspaceOverview: '/admin/workspace/overview',
   workspaceAuthAccess: '/admin/workspace/auth-access',
   workspaceSecurity: '/admin/workspace/security',
+  workspaceAuthSecurity: '/admin/workspace/auth-security',
   workspaceOrganization: '/admin/workspace/organization',
   workspaceEnterprise: '/admin/workspace/enterprise',
   workspaceWorkOrder: '/admin/workspace/work-order',
@@ -62,6 +65,11 @@ export function workspaceAuthAccess() {
 
 export function workspaceSecurity() {
   return httpClient.get<SecurityStats>({ url: api.workspaceSecurity });
+}
+
+/** 认证与安全统计：今日授权事件按类型的数量，以及客户端密钥的到期状态。 */
+export function workspaceAuthSecurity() {
+  return httpClient.get<AuthSecurityStats>({ url: api.workspaceAuthSecurity });
 }
 
 export function workspaceOrganization() {

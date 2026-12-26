@@ -134,12 +134,12 @@
           <div class="security-layout" :class="{ 'is-single': !canReadAuthEvents }">
             <div v-if="canReadAuthEvents" class="security-logs">
               <div class="security-logs-heading">
-                <span>{{ eventChartTitle }}</span>
+                <span>今日授权事件</span>
                 <SpATypographyLink @click="jumpRoute('IamObservabilityEventAudit')">查看全部</SpATypographyLink>
               </div>
               <SpChart v-if="eventChartOption" class="security-trend" :options="eventChartOption" height="236px" />
-              <div v-else-if="authEventsState === 'ready'" class="security-log-empty">今天还没有授权事件。</div>
-              <div v-else-if="authEventsState === 'failed'" class="security-log-empty">授权事件暂时取不到。</div>
+              <div v-else-if="authSecurityState === 'ready'" class="security-log-empty">今天还没有授权事件。</div>
+              <div v-else-if="authSecurityState === 'failed'" class="security-log-empty">授权事件暂时取不到。</div>
               <div v-else class="security-log-empty">正在读取授权事件…</div>
             </div>
             <div class="security-side">
@@ -159,10 +159,9 @@
                 <div class="secret-legend">
                   <span v-for="bucket in secretBuckets" :key="bucket.key">
                     <i class="secret-dot" :class="'secret-dot--' + bucket.key" aria-hidden="true"></i>{{ bucket.label }}
-                    {{ clientSecretsState === 'ready' ? bucket.count : '—' }}
+                    {{ authSecurityState === 'ready' ? bucket.count : '—' }}
                   </span>
                 </div>
-                <p v-if="secretScopeNote" class="secret-note">{{ secretScopeNote }}</p>
               </div>
               <div v-if="securityMetrics.length" class="security-metrics">
                 <div v-for="metric in securityMetrics" :key="metric.key">
@@ -225,17 +224,14 @@
   import { useRouter } from 'vue-router';
   import { message as Message } from 'antdv-next';
   import { SpChart, useLoading } from '@sparkzxl/ui-components';
-  import dayjs from 'dayjs';
-  import { applicationList, listApplicationClientSecrets } from '@/api/application';
-  import { pageIamObservabilityEvents } from '@/api/iam-observability-event';
-  import type { ApplicationClientSecretView } from '@/types/application';
-  import type { IamObservabilityEventVO } from '@/types/api';
+  import type { AuthSecurityStats } from '@/types/api';
   import { useUserStore } from '@/store';
   import appSettings from '@/config/setting.config';
   import usePermission from '@/hooks/permission';
   import { timeFix } from '@/utils/util';
   import {
     workspaceAuthAccess,
+    workspaceAuthSecurity,
     workspaceOrganization,
     workspaceOverview,
     workspaceSecurity,
@@ -457,24 +453,25 @@
     router.push({ name });
   };
 
-  /** 授权服务器事件类型，与 SparkIAM 的 AuthorizationServerEventType 一致；顺序即图表顺序。 */
-  const AUTH_EVENT_TYPES: Array<{ value: string; label: string; risk: boolean }> = [
-    { value: 'AUTHORIZATION', label: '授权请求', risk: false },
-    { value: 'TOKEN_ISSUED', label: '令牌签发', risk: false },
-    { value: 'TOKEN_REFRESHED', label: '令牌刷新', risk: false },
-    { value: 'TOKEN_REVOKED', label: '令牌撤销', risk: false },
-    { value: 'REFRESH_TOKEN_REPLAY', label: '刷新令牌重放', risk: true },
-    { value: 'VERIFICATION_FAILURE', label: '附加验证失败', risk: true },
-    { value: 'CLIENT_AUTHENTICATION_FAILURE', label: '客户端认证失败', risk: true },
+  type EventCountKey =
+    | 'todayAuthorizationCount'
+    | 'todayTokenIssuedCount'
+    | 'todayTokenRefreshedCount'
+    | 'todayTokenRevokedCount'
+    | 'todayRefreshTokenReplayCount'
+    | 'todayVerificationFailureCount'
+    | 'todayClientAuthenticationFailureCount';
+
+  /** 授权事件类型，顺序即图表顺序；risk 的三类之和即安全事件。key 对应后端统计结果的字段。 */
+  const AUTH_EVENT_TYPES: Array<{ key: EventCountKey; label: string; risk: boolean }> = [
+    { key: 'todayAuthorizationCount', label: '授权请求', risk: false },
+    { key: 'todayTokenIssuedCount', label: '令牌签发', risk: false },
+    { key: 'todayTokenRefreshedCount', label: '令牌刷新', risk: false },
+    { key: 'todayTokenRevokedCount', label: '令牌撤销', risk: false },
+    { key: 'todayRefreshTokenReplayCount', label: '刷新令牌重放', risk: true },
+    { key: 'todayVerificationFailureCount', label: '附加验证失败', risk: true },
+    { key: 'todayClientAuthenticationFailureCount', label: '客户端认证失败', risk: true },
   ];
-  const RISK_EVENT_TYPES = AUTH_EVENT_TYPES.filter((item) => item.risk).map((item) => item.value);
-  /** 接口不支持按时间过滤，今日口径在最近这些事件里筛；装不下时界面会注明。 */
-  const AUTH_EVENT_SAMPLE = 500;
-  /** 审计事件接口每页上限 100（后端 MAX_PAGE_SIZE），超出会被直接拒绝。 */
-  const AUTH_EVENT_PAGE_SIZE = 100;
-  /** 客户端密钥只能按应用逐个读取，最多统计这么多应用。 */
-  const SECRET_APP_LIMIT = 50;
-  const SECRET_SOON_DAYS = 30;
 
   type LoadState = 'loading' | 'ready' | 'failed';
 
@@ -484,99 +481,33 @@
     count: number;
   }
 
-  const authEvents = ref<IamObservabilityEventVO[]>([]);
-  const authEventsState = ref<LoadState>('loading');
-  const clientSecrets = ref<ApplicationClientSecretView[]>([]);
-  const clientSecretsState = ref<LoadState>('loading');
-  const applicationTotal = ref(0);
+  const authSecurityData = ref<AuthSecurityStats>();
+  const authSecurityState = ref<LoadState>('loading');
 
   const canReadAuthEvents = computed(() => canAccessRoute('IamObservabilityEventAudit'));
   const canReadSecrets = computed(() => canAccessRoute('ApplicationManagement'));
 
-  /** 分批并发，应用多时不至于同时打出一串请求。 */
-  const mapInBatches = async <T, R>(items: T[], size: number, task: (item: T) => Promise<R[]>): Promise<R[]> => {
-    const runBatch = async (start: number, done: R[]): Promise<R[]> => {
-      if (start >= items.length) return done;
-      const batch = await Promise.all(items.slice(start, start + size).map(task));
-      return runBatch(start + size, done.concat(batch.flat()));
-    };
-    return runBatch(0, []);
-  };
-
-  const loadAuthEvents = async () => {
-    if (!canReadAuthEvents.value) {
-      authEventsState.value = 'ready';
+  /** 今日授权事件与密钥状态由后端一次统计返回；两类页面都没有权限时不请求。 */
+  const loadAuthSecurity = async () => {
+    if (!canReadAuthEvents.value && !canReadSecrets.value) {
+      authSecurityState.value = 'ready';
       return;
     }
-    authEventsState.value = 'loading';
+    authSecurityState.value = 'loading';
     try {
-      const query = { dimension: 'AUTHORIZATION_SERVER' };
-      // 每页最多 100 条：先取第一页拿到总数，再按需并发补齐后面的页，最多取到采样上限。
-      const first = await pageIamObservabilityEvents(1, AUTH_EVENT_PAGE_SIZE, query);
-      const total = Number(first.total) || 0;
-      const pages = Math.min(Math.ceil(AUTH_EVENT_SAMPLE / AUTH_EVENT_PAGE_SIZE), Math.ceil(total / AUTH_EVENT_PAGE_SIZE));
-      const rest =
-        pages > 1
-          ? await Promise.all(
-              Array.from({ length: pages - 1 }, (_, index) => pageIamObservabilityEvents(index + 2, AUTH_EVENT_PAGE_SIZE, query)),
-            )
-          : [];
-      authEvents.value = [first, ...rest].flatMap((page) => page.records ?? []);
-      authEventsState.value = 'ready';
+      authSecurityData.value = await workspaceAuthSecurity();
+      authSecurityState.value = 'ready';
     } catch {
-      authEventsState.value = 'failed';
+      authSecurityState.value = 'failed';
     }
   };
 
-  const loadClientSecrets = async () => {
-    if (!canReadSecrets.value) {
-      clientSecretsState.value = 'ready';
-      return;
-    }
-    clientSecretsState.value = 'loading';
-    try {
-      const result = await applicationList({});
-      const records: Array<{ appId?: string }> = Array.isArray(result) ? result : [];
-      applicationTotal.value = records.length;
-      const appIds = records
-        .slice(0, SECRET_APP_LIMIT)
-        .map((item) => item.appId)
-        .filter(Boolean)
-        .map(String);
-      clientSecrets.value = await mapInBatches(appIds, 4, async (appId) => (await listApplicationClientSecrets(appId)) ?? []);
-      clientSecretsState.value = 'ready';
-    } catch {
-      clientSecretsState.value = 'failed';
-    }
-  };
-
-  const isToday = (value?: string) => Boolean(value) && dayjs(value).isSame(dayjs(), 'day');
-  /** 取满且最早一条仍是今天，说明今天的量超出了采样范围。 */
-  const todayOverflow = computed(
-    () => authEvents.value.length >= AUTH_EVENT_SAMPLE && isToday(authEvents.value[authEvents.value.length - 1]?.occurredAt),
-  );
-  const todayAuthEvents = computed(() => authEvents.value.filter((item) => isToday(item.occurredAt)));
-  const countEventTypes = (events: IamObservabilityEventVO[], types: string[]) =>
-    events.filter((item) => types.includes(String(item.eventType))).length;
-  const eventTypeLabel = (type: string) =>
-    authEvents.value.find((item) => item.eventType === type)?.eventTypeName ||
-    AUTH_EVENT_TYPES.find((item) => item.value === type)?.label ||
-    type;
-
-  const eventChartTitle = computed(() => {
-    if (!todayAuthEvents.value.length) return '授权事件';
-    return todayOverflow.value ? `今日授权事件（最近 ${AUTH_EVENT_SAMPLE} 条）` : '今日授权事件';
-  });
+  const countOf = (key: keyof AuthSecurityStats) => Number(authSecurityData.value?.[key]) || 0;
 
   /** 今日授权事件按类型；图表画在画布上，颜色从当前主题的令牌里取实际值。 */
   const eventChartOption = computed(() => {
-    const events = todayAuthEvents.value;
-    if (!events.length) return null;
-    const rows = AUTH_EVENT_TYPES.map((item) => ({
-      ...item,
-      count: countEventTypes(events, [item.value]),
-      name: eventTypeLabel(item.value),
-    })).filter((item) => item.count > 0);
+    const rows = AUTH_EVENT_TYPES.map((item) => ({ ...item, count: countOf(item.key) })).filter((item) => item.count > 0);
+    if (!rows.length) return null;
     const style = getComputedStyle(document.querySelector('.security-summary-panel') ?? document.documentElement);
     const color = (name: string) => style.getPropertyValue(name).trim();
     return {
@@ -590,7 +521,7 @@
       },
       yAxis: {
         type: 'category',
-        data: rows.map((item) => item.name),
+        data: rows.map((item) => item.label),
         axisTick: { show: false },
         axisLine: { show: false },
         axisLabel: { color: color('--sp-color-text-secondary') },
@@ -606,68 +537,54 @@
     };
   });
 
-  const activeSecrets = computed(() => clientSecrets.value.filter((item) => item.status === 'ACTIVE'));
-  /** 生效中的密钥按到期时间分三档；没有到期时间的算有效。 */
+  /** 生效中的密钥按后端给的三档拆开；「有效」= 生效中 − 临近到期 − 已过期。 */
   const secretBuckets = computed<SecretBucket[]>(() => {
-    const now = dayjs();
-    const soon = now.add(SECRET_SOON_DAYS, 'day');
-    const buckets: SecretBucket[] = [
-      { key: 'valid', label: '有效', count: 0 },
-      { key: 'soon', label: '30 天内到期', count: 0 },
-      { key: 'expired', label: '已过期', count: 0 },
+    const soon = countOf('expiringClientSecretCount');
+    const expired = countOf('expiredClientSecretCount');
+    const valid = Math.max(countOf('activeClientSecretCount') - soon - expired, 0);
+    return [
+      { key: 'valid', label: '有效', count: valid },
+      { key: 'soon', label: '30 天内到期', count: soon },
+      { key: 'expired', label: '已过期', count: expired },
     ];
-    activeSecrets.value.forEach((item) => {
-      if (!item.expiresAt) {
-        buckets[0].count += 1;
-        return;
-      }
-      const expires = dayjs(item.expiresAt);
-      if (!expires.isValid() || expires.isAfter(soon)) buckets[0].count += 1;
-      else if (expires.isAfter(now)) buckets[1].count += 1;
-      else buckets[2].count += 1;
-    });
-    return buckets;
   });
-  const secretSegments = computed(() =>
-    secretBuckets.value
+  const secretSegments = computed(() => {
+    const active = countOf('activeClientSecretCount');
+    if (!active) return [];
+    return secretBuckets.value
       .filter((bucket) => bucket.count > 0)
-      .map((bucket) => ({ ...bucket, percent: (bucket.count / activeSecrets.value.length) * 100 })),
-  );
+      .map((bucket) => ({ ...bucket, percent: (bucket.count / active) * 100 }));
+  });
   const secretSummaryText = computed(() => {
-    if (clientSecretsState.value === 'loading') return '读取中…';
-    if (clientSecretsState.value === 'failed') return '暂时取不到';
-    if (!activeSecrets.value.length) return '还没有';
+    if (authSecurityState.value === 'loading') return '读取中…';
+    if (authSecurityState.value === 'failed') return '暂时取不到';
+    if (!countOf('activeClientSecretCount')) return '还没有';
     return `有效 ${formatNow(secretBuckets.value[0].count)} 把`;
   });
   /** 右上角的状态标签只陈述密钥事实，取不到或没有密钥时不下结论。 */
   const secretStatus = computed(() => {
-    if (clientSecretsState.value !== 'ready' || !activeSecrets.value.length) return undefined;
+    if (authSecurityState.value !== 'ready' || !countOf('activeClientSecretCount')) return undefined;
     const [valid, soon, expired] = secretBuckets.value;
     if (expired.count > 0) return { tone: 'bad', text: `${formatNow(expired.count)} 把密钥已过期` };
     if (soon.count > 0) return { tone: 'warn', text: `${formatNow(soon.count)} 把密钥 30 天内到期` };
     return valid.count > 0 ? { tone: 'good', text: '密钥都有效' } : undefined;
   });
-  const secretScopeNote = computed(() =>
-    applicationTotal.value > SECRET_APP_LIMIT ? `仅统计了前 ${SECRET_APP_LIMIT} 个应用，共 ${formatNow(applicationTotal.value)} 个。` : '',
-  );
 
-  /** 四格只放今日的授权活动；安全事件是重放、附加验证失败、客户端认证失败三类之和。 */
+  /** 四格放今日的授权活动；安全事件合计由后端给出。 */
   const securityMetrics = computed(() => {
     if (!canReadAuthEvents.value) return [];
-    const ready = authEventsState.value === 'ready';
-    const text = (types: string[]) => (ready ? formatNow(countEventTypes(todayAuthEvents.value, types)) : '—');
+    const text = (key: EventCountKey | 'todaySecurityEventCount') => (authSecurityData.value ? formatNow(countOf(key)) : '—');
     return [
-      { key: 'authorization', label: '今日授权请求', value: text(['AUTHORIZATION']) },
-      { key: 'issued', label: '今日令牌签发', value: text(['TOKEN_ISSUED']) },
-      { key: 'refreshed', label: '今日令牌刷新', value: text(['TOKEN_REFRESHED']) },
-      { key: 'risk', label: '今日安全事件', value: text(RISK_EVENT_TYPES) },
+      { key: 'authorization', label: '今日授权请求', value: text('todayAuthorizationCount') },
+      { key: 'issued', label: '今日令牌签发', value: text('todayTokenIssuedCount') },
+      { key: 'refreshed', label: '今日令牌刷新', value: text('todayTokenRefreshedCount') },
+      { key: 'risk', label: '今日安全事件', value: text('todaySecurityEventCount') },
     ];
   });
 
   onMounted(() => {
     fetchData();
-    loadAuthEvents();
-    loadClientSecrets();
+    loadAuthSecurity();
   });
 </script>
 
@@ -1618,11 +1535,5 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-  }
-
-  .secret-note {
-    margin: var(--sp-size-2) 0 0;
-    color: var(--sp-color-text-tertiary);
-    font-size: 12px;
   }
 </style>

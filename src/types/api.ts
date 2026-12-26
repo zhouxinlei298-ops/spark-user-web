@@ -683,6 +683,24 @@ export interface SecurityStats {
   monthLoginTrend: LoginTrend[];
 }
 
+/** 认证与安全统计：应用与客户端一侧今日的授权事件，以及客户端密钥的到期状态。 */
+export interface AuthSecurityStats {
+  todayAuthorizationCount: number;
+  todayTokenIssuedCount: number;
+  todayTokenRefreshedCount: number;
+  todayTokenRevokedCount: number;
+  todayRefreshTokenReplayCount: number;
+  todayVerificationFailureCount: number;
+  todayClientAuthenticationFailureCount: number;
+  /** 刷新令牌重放、附加验证失败、客户端认证失败三类之和，由后端合计。 */
+  todaySecurityEventCount: number;
+  /** 生效中的密钥总数，包含下面两档。 */
+  activeClientSecretCount: number;
+  /** 有效到期落在未来 30 天内的密钥数。 */
+  expiringClientSecretCount: number;
+  expiredClientSecretCount: number;
+}
+
 export interface OrganizationStats {
   userCount: number;
   organizationCount: number;
