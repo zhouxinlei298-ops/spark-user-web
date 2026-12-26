@@ -46,12 +46,12 @@
 ## 列表页高度契约与布局样式基线（2026-12-20 全站排查沉淀）
 
 - **高度契约**：列表页高度一律走 flex 链——页面根 `display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0` 填满 Card body，查询表单/alert 等固定区 `flex: 0 0 auto`，表格宿主 `flex: 1 1 0; min-height: 0`，`SpTable` 用 `auto-height="container"` 实测宿主高度内滚。**禁止 `calc(100vh - ...)` 视口公式**：navbar 是 fixed 不占流内空间，公式算不进 tabBar/footer/Card 头/内容区 padding，矮视口必溢出。范式样板见 `iam-observability-event`（baseLayout，SpPageCard plain 无卡片形态自绘壳）与 `oauth-scope-list`（pageLayout Card 壳）。
-- **全局工具类过渡说明**：组件库 `.page-fill / .page-fixed / .page-table-host` 契约工具类随组件库 utilities 段（dist/utilities.css / 聚合 dist/style.css）发布，但在已安装的 2.1.2 中**尚未包含**；发版前新页面用页面 scoped 样式按上述范式手写（不算重复声明），发版后统一迁移到工具类。
+- **全局工具类说明**：组件库 `.page-fill / .page-fixed / .page-table-host` 契约工具类随组件库 utilities 段（dist/utilities.css / 聚合 dist/style.css）发布，当前安装的 2.4.1 已包含；但 `.page-table-host` 只声明 `flex: 1 1 0; min-height: 0`，缺少 `min-width: 0` 与 `overflow: auto`（矮视口下容器量测回退窗口公式时的兜底），与上面的高度契约不等价。列表页仍按上述范式手写 scoped 样式，不单独依赖工具类；迁移需组件库先补齐。
 - **Spin/包装中间层**：页面根与内容之间存在 `SpASpin`（`.ant-spin` / `.ant-spin-container`）等非 flex 中间层时，必须以「限定直接子代」的规则透传 flex 契约（见 `flow-list.less` 的 `.pf-console > .ant-spin`），否则中间层以自然高度撑破页面根。**禁止**用裸后代选择器命中通用组件类（如 `.ant-card-body > *`）——会波及页面内嵌套 Card 并把内容塌缩成 0 高。
 - **scoped 禁裸元素选择器**：页面 scoped 样式的排版选择器禁止裸元素（`span` / `i` / `em`）——header/工具区内必然存在按钮图标等组件内部 span，`display: block + 继承行高` 会让图标下沉约 2px，带 `color:` 声明时把实心按钮白色图标染成灰色。需要命中时限定直接子代（`.xxx__head > div > span`）或给目标元素加专门类。
-- **QueryForm 折叠行为（随组件库版本）**：2.1.2 的 `persistCollapsed` 默认 `true`，按 localStorage 记忆用户展开偏好；组件库修复基线（默认收起、偏好记忆默认关闭）**尚未发版**。发版前页面保持现状（不新增 `storage-key` 依赖），发版后默认收起且无需 `persist-collapsed` 相关传参。
-- **SpNavBar 菜单居中（随组件库版本）**：2.1.2 的顶部菜单在 `sp-navbar__center` 内不居中（实测视口 1480 时偏右约 108px）；对称三列 grid（`minmax(0,1fr) auto minmax(0,1fr)`）修复**尚未发版**。宿主侧禁止用不对称列宽或绝对定位自行实现居中；侧栏折叠不改变 navbar 布局（fixed 全宽），已验证不漂移。
-- **排查自查命令**：`grep -rn "window.innerHeight" src/views --include="*.vue"`、`grep -rn "100vh -" src/views --include="*.vue"`、`grep -rn "sp-table\|sp-query-form" src --include="*.vue"`、`grep -rn "__head span\|head span\|toolbar span\|toolbar i {" src/views --include="*.vue"`、`grep -rn "ant-card-body > \*" src/assets`（`src/layout` 已无样式文件）。命中项逐条浏览器验证定性：抽屉内表格（`SpATable` 无容器量测能力）、Modal/Drawer 覆盖层内部滚动、已验证正常的特殊布局页（baseLayout/autoHeight/卡片网格 70vh 容器）不属于问题残留。
+- **QueryForm 折叠偏好（随组件库版本）**：当前安装的 2.4.1 中 `persistCollapsed` 默认 `false`，不按 localStorage 记忆展开偏好；个别页面确需记忆时显式传 `true`，`storage-key` 不传时按 `sp-query-form:collapsed:<pathname>` 生成。旧版 2.1.2 的默认值为 `true`。
+- **SpNavBar 菜单居中（随组件库版本）**：当前安装的 2.4.1 的样式已包含居中规则（`.sp-navbar__center > * { margin-inline: auto }`），但未在浏览器里复测是否完全居中；旧版 2.1.2 实测视口 1480 时偏右约 108px。宿主侧禁止用不对称列宽或绝对定位自行实现居中；侧栏折叠不改变 navbar 布局（fixed 全宽），已验证不漂移。
+- **排查自查命令**：`grep -rn "window.innerHeight" src/views --include="*.vue"`、`grep -rniE "height\s*:\s*[^;]*100vh" src/views --include="*.vue"`（只匹配样式声明，不会命中注释里的「禁止 calc(100vh - ...)」）、`grep -rn "sp-table\|sp-query-form" src --include="*.vue"`、`grep -rn "__head span\|head span\|toolbar span\|toolbar i {" src/views --include="*.vue"`、`grep -rn "ant-card-body > \*" src/assets`（`src/layout` 已无样式文件）。命中项逐条浏览器验证定性：抽屉内表格（`SpATable` 无容器量测能力）、Modal/Drawer 覆盖层内部滚动、已验证正常的特殊布局页（baseLayout/autoHeight/卡片网格 70vh 容器）不属于问题残留。
 
 ## EditModal / EditForm 回填规则
 
