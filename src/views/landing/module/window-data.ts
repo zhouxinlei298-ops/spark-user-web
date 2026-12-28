@@ -73,7 +73,7 @@ export const VIEW_META: Readonly<Record<WindowView, ViewMeta>> = {
     nav: '应用与身份',
     group: '应用与身份',
     page: '应用列表',
-    alt: '管理控制台示例：应用列表里有六个应用，报表中心一行被选中，已启用 PKCE。',
+    alt: '管理控制台示例：应用列表里有五个应用，报表中心一行被选中，已启用 PKCE。',
   },
   client: {
     layout: 'console',
@@ -120,7 +120,7 @@ export const VIEW_META: Readonly<Record<WindowView, ViewMeta>> = {
   tenants: {
     layout: 'console',
     nav: '租户配置',
-    group: '租户设置',
+    group: '租户配置',
     page: '租户管理',
     alt: '租户管理示例：四个租户，星河集团一行被选中，它有 1,286 个用户。',
   },
@@ -173,12 +173,11 @@ export interface AppRow {
   on: boolean;
 }
 
-/** 应用列表（列名取自 pageconfig/application.json：应用名称、应用类型、应用ID、状态）。 */
+/** 应用列表（列名取自 pageconfig/application.json：应用名称、应用类型、应用ID、状态）。5 行，与其他板块的表格体量一致。 */
 export const APP_ROWS: readonly AppRow[] = [
   { name: SAMPLE_APP, type: 'Web 应用', id: '9f3c…e21a', on: true },
   { name: '移动办公', type: '移动应用', id: '4b8d…77c0', on: true },
   { name: '数据网关控制台', type: 'Web 应用', id: 'c02a…9d4e', on: true },
-  { name: '供应链协同', type: 'Web 应用', id: '7e51…30b6', on: true },
   { name: '设备巡检', type: '移动应用', id: 'd190…a8f3', on: false },
   { name: '合作方门户', type: 'Web 应用', id: '5c6b…12e4', on: true },
 ];

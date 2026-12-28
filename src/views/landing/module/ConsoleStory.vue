@@ -4,93 +4,79 @@
   /** 示例里已经接入的三个应用，只做文字排布。 */
   const APPS: readonly string[] = ['报表中心', '移动办公', '数据网关控制台'];
 
-  /** 各板块的事实：名称是页面名，内容是该页里的菜单、标签或字段。 */
-  const ORG: Readonly<{ name: string; fact: string }[]> = [
-    { name: '用户与组织', fact: '用户列表、用户组、组织类别、组织列表、职位管理、岗位类别与岗位管理' },
-    { name: '角色与菜单', fact: '角色类别、角色管理、菜单管理：菜单类型、端/位置、菜单按钮' },
-    { name: '登录与账号', fact: '注册方式、密码与会话、允许密码重置、密码重置验证方式' },
+  /** 「身份与权限」板块的三组卡片：名称是页面名，事实取自对应页面与配置。 */
+  const MANAGE: Readonly<{ name: string; lead: string; items: Readonly<{ t: string; d: string }[]> }[]> = [
+    {
+      name: '组织与权限',
+      lead: '用户挂在组织下，角色决定能进哪些菜单。',
+      items: [
+        { t: '用户与组织', d: '用户列表、用户组、组织类别、组织列表、职位管理、岗位类别与岗位管理' },
+        { t: '角色与菜单', d: '角色类别、角色管理、菜单管理：菜单类型、端/位置、菜单按钮' },
+        { t: '登录与账号', d: '注册方式、密码与会话、允许密码重置、密码重置验证方式' },
+      ],
+    },
+    {
+      name: '身份源',
+      lead: '密码之外，还有社交登录与 Passkey。',
+      items: [
+        { t: '社交身份源', d: '供应商目录、租户社交配置（入口模式、绑定策略、密钥状态与轮换）、标准社交绑定' },
+        { t: 'Passkey', d: 'Passkey RP 配置：启用状态、RP ID、Origins' },
+        { t: '多因素认证', d: '认证器、短信验证码、Passkey；敏感操作二次验证' },
+      ],
+    },
+    {
+      name: '多租户',
+      lead: '每个租户有自己的登录页、流程和策略。',
+      items: [
+        { t: '认证页外观', d: '品牌信息、视觉样式（主色、顶部栏颜色）、页面覆盖：登录页、注册页、找回密码页、MFA 页、授权确认页' },
+        { t: '租户策略', d: 'SSO 会话策略、登录与账号、认证流程配置（继承默认或自定义）、扩展属性配置' },
+        { t: '平台侧', d: '租户初始化模板、租户管理：租户ID、管理员、用户数量' },
+      ],
+    },
   ];
-  const IDENTITY: Readonly<{ name: string; fact: string }[]> = [
-    { name: '社交身份源', fact: '供应商目录、租户社交配置（入口模式、绑定策略、密钥状态与轮换）、标准社交绑定' },
-    { name: 'Passkey', fact: 'Passkey RP 配置：启用状态、RP ID、Origins' },
-    { name: '多因素认证', fact: '认证器、短信验证码、Passkey；敏感操作二次验证' },
-  ];
-  const TENANT: Readonly<{ name: string; fact: string }[]> = [
-    { name: '认证页外观', fact: '品牌信息、视觉样式（主色、顶部栏颜色）、页面覆盖：登录页、注册页、找回密码页、MFA 页、授权确认页' },
-    { name: '租户策略', fact: 'SSO 会话策略、登录与账号、认证流程配置（继承默认或自定义）、扩展属性配置' },
-    { name: '平台侧', fact: '租户初始化模板、租户管理：租户ID、管理员、用户数量' },
-  ];
-  const OPERATE: Readonly<{ name: string; fact: string }[]> = [
-    { name: '事件 Outbox', fact: '事件类型、聚合ID、重试、状态、发送时间' },
-    { name: '运维中心', fact: '工单管理与工单模板、配置漂移体检、缓存管理' },
-    { name: '平台安全', fact: 'IAM 签名密钥、数据保护配置、安全审计 Outbox' },
+
+  /** 运维板块的事件行：与「事件 Outbox」同源的事件类型。 */
+  const OUTBOX: Readonly<{ time: string; event: string; status: string; ok: boolean }[]> = [
+    { time: '10:42:17', event: '授权码签发', status: '已发送', ok: true },
+    { time: '09:57:11', event: '令牌刷新', status: '已发送', ok: true },
+    { time: '09:48:30', event: '账号锁定', status: '发送中 · 已重试 2 次', ok: false },
+    { time: '09:31:02', event: '用户停用', status: '已发送', ok: true },
+    { time: '08:14:45', event: '客户端配置变更', status: '已发送', ok: true },
   ];
 </script>
 
 <template>
-  <!-- 管理控制台：每接入一个应用，就在这里登记一次。 -->
+  <!-- 03 接入与管理：应用列表窗口（全页仅有的几个产品窗口之一）。 -->
   <section id="console" class="section own" data-own="console" aria-labelledby="console-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="lp-sec-tag">03 · 接入与管理</p>
         <h2 id="console-h" data-reveal="heading">接入之后，<em class="lp-key">都在这里</em>管理</h2>
         <p class="t-lead">每接入一个应用，就在「应用列表」里登记一次。它的客户端配置、回调地址和登录方式，跟着这一行走。</p>
       </div>
       <div class="grid">
-        <div class="span-12 lp-bleed"><AppWindow view="apps" /></div>
+        <div class="span-10 start-2"><AppWindow view="apps" /></div>
       </div>
     </div>
   </section>
 
-  <!-- 组织与权限：谁能登录、能做什么。 -->
-  <section id="org" class="section own" data-own="org" aria-labelledby="org-h">
+  <!-- 04 身份与权限：三个窗口板块合并成三张清单卡片。 -->
+  <section id="manage" class="section own" data-own="manage" aria-labelledby="manage-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="org-h" data-reveal="heading">谁能登录、能做什么，按组织和<em class="lp-key">角色</em>管</h2>
-        <p class="t-lead">用户挂在组织下，组织分类别、设职位与岗位；角色决定能进哪些菜单、做哪些操作。</p>
+        <p class="lp-sec-tag">04 · 身份与权限</p>
+        <h2 id="manage-h" data-reveal="heading">谁登录、<span class="lp-keep">谁能做什么，</span><em class="lp-key">按租户来管</em></h2>
+        <p class="t-lead">组织、身份源、租户三件事各就各位；每一组后面都是一套现成的管理页面。</p>
       </div>
-      <div class="grid">
-        <div class="span-12"><AppWindow view="org" /></div>
-      </div>
-      <dl class="lp-facts lp-facts--three">
-        <div v-for="item in ORG" :key="item.name" class="lp-facts__row">
-          <dt>{{ item.name }}</dt>
-          <dd>{{ item.fact }}</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <!-- 身份源：文字在左，供应商目录在右。 -->
-  <section id="social" class="section own" data-own="social" aria-labelledby="social-h">
-    <div class="wrap">
-      <div class="grid lp-split">
-        <div class="span-5 start-1 lp-split__copy">
-          <h2 id="social-h" data-reveal="heading">不止密码，还有<em class="lp-key">社交身份源</em></h2>
-          <p class="t-lead">先在「供应商目录」里启用一种身份源，再为租户做好社交配置；Passkey 由 RP 配置统一约束。</p>
+      <div class="lp-trio" data-reveal="fade">
+        <div v-for="(group, gi) in MANAGE" :key="group.name" class="lp-trio__card">
+          <span class="lp-trio__num">0{{ gi + 1 }}</span>
+          <h3>{{ group.name }}</h3>
+          <p class="lp-trio__lead">{{ group.lead }}</p>
           <dl class="lp-facts lp-facts--stack">
-            <div v-for="item in IDENTITY" :key="item.name" class="lp-facts__row">
-              <dt>{{ item.name }}</dt>
-              <dd>{{ item.fact }}</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="span-7 start-6 lp-split__win"><AppWindow view="social" /></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 多租户：窗口在左，文字在右。 -->
-  <section id="tenants" class="section own" data-own="tenants" aria-labelledby="tenants-h">
-    <div class="wrap">
-      <div class="grid lp-split">
-        <div class="span-7 start-1 lp-split__win"><AppWindow view="tenants" /></div>
-        <div class="span-5 start-8 lp-split__copy">
-          <h2 id="tenants-h" data-reveal="heading">多个租户，<em class="lp-key">各有各的</em>登录页、流程和策略</h2>
-          <p class="t-lead">每个租户有自己的用户、应用、品牌和认证流程；新租户用初始化模板一次建好。</p>
-          <dl class="lp-facts lp-facts--stack">
-            <div v-for="item in TENANT" :key="item.name" class="lp-facts__row">
-              <dt>{{ item.name }}</dt>
-              <dd>{{ item.fact }}</dd>
+            <div v-for="item in group.items" :key="item.t" class="lp-facts__row">
+              <dt>{{ item.t }}</dt>
+              <dd>{{ item.d }}</dd>
             </div>
           </dl>
         </div>
@@ -98,14 +84,15 @@
     </div>
   </section>
 
-  <!-- 审计：每一次登录都有记录。 -->
+  <!-- 05 安全审计：窗口保留。 -->
   <section id="audit" class="section own" data-own="audit" aria-labelledby="audit-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="lp-sec-tag">05 · 安全审计</p>
         <h2 id="audit-h" data-reveal="heading"><em class="lp-key">每一次登录</em>都留有记录</h2>
       </div>
       <div class="grid">
-        <div class="span-12"><AppWindow view="audit" /></div>
+        <div class="span-10 start-2"><AppWindow view="audit" /></div>
         <p class="span-6 start-2 lp-note">
           谁、什么时候、从哪个应用登录，成功还是失败，失败带了什么错误码，在「IAM 安全审计」里按时间排着。登录日志审计、操作日志审计、Flow
           解析审计和受保护字段揭示审计，都在「审计中心」里。
@@ -114,10 +101,11 @@
     </div>
   </section>
 
-  <!-- 失败：被拦下的一步。长标题下面错位放答案。 -->
+  <!-- 06 被拦下：错误页小卡，不是大窗口。 -->
   <section id="blocked" class="section own" data-own="blocked" aria-labelledby="blocked-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="lp-sec-tag">06 · 被拦下时</p>
         <h2 id="blocked-h" data-reveal="heading">输错太多次，登录<em class="lp-key">被拦下</em></h2>
       </div>
       <div class="grid">
@@ -129,11 +117,12 @@
     </div>
   </section>
 
-  <!-- 目的地：登录一次，其它应用直接进入。 -->
+  <!-- 07 单点登录：窗口保留，示例应用错位排列。 -->
   <section id="sso" class="section own" data-own="sso" aria-labelledby="sso-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="sso-h" data-reveal="heading">登录一次，其它应用<em class="lp-key">直接进入</em></h2>
+        <p class="lp-sec-tag">07 · 单点登录</p>
+        <h2 id="sso-h" data-reveal="heading"><span class="lp-keep">登录一次，</span>其他应用<em class="lp-key">直接进入</em></h2>
       </div>
       <div class="grid">
         <div class="span-8 start-1">
@@ -151,22 +140,25 @@
     </div>
   </section>
 
-  <!-- 运维：上线之后。 -->
+  <!-- 08 运维：事件行清单，不放窗口。 -->
   <section id="ops" class="section own" data-own="ops" aria-labelledby="ops-h">
     <div class="wrap">
       <div class="section-head">
+        <p class="lp-sec-tag">08 · 运维</p>
         <h2 id="ops-h" data-reveal="heading">上线之后，<span class="lp-keep">出没出事</span><em class="lp-key">一眼能看出</em></h2>
         <p class="t-lead">审计事件经 Outbox 送出去，没送成的会重试；配置漂移、缓存和工单都在「运维中心」。</p>
       </div>
-      <div class="grid">
-        <div class="span-12"><AppWindow view="ops" /></div>
-      </div>
-      <dl class="lp-facts lp-facts--three">
-        <div v-for="item in OPERATE" :key="item.name" class="lp-facts__row">
-          <dt>{{ item.name }}</dt>
-          <dd>{{ item.fact }}</dd>
+      <div class="lp-events" data-reveal="fade">
+        <div class="lp-events__head"> <span>发生时间</span><span>事件类型</span><span>状态</span> </div>
+        <div v-for="row in OUTBOX" :key="row.time + row.event" class="lp-events__row">
+          <span class="lp-events__time">{{ row.time }}</span>
+          <span class="lp-events__name">{{ row.event }}</span>
+          <span class="lp-events__status" :class="row.ok ? 'is-ok' : 'is-wait'">{{ row.status }}</span>
         </div>
-      </dl>
+      </div>
+      <p class="lp-note lp-note--tight">
+        上面的每一行，在「事件 Outbox」里都带聚合 ID、重试次数和发送时间；工单、配置漂移体检和缓存管理在「运维中心」。
+      </p>
     </div>
   </section>
 </template>

@@ -4,9 +4,11 @@
 
 :root {
   /* 页面底色：一级淡蓝混白，近白但不是纯白，白色窗口与卡片浮在它上面才有层次 */
-  --p-bg: color-mix(in oklab, @arcoblue-1 70%, #ffffff);
+  /* 页面底色：接近无色的冷灰白，只带一丝冷调；蓝色回归强调色（按钮、关键词、选中态） */
+  /* 页面底色：冷灰白带一点蓝相，与蓝色光晕、纯白卡片同属冷调 */
+  --p-bg: color-mix(in oklab, @arcoblue-1 16%, #ffffff);
   /* 首屏底色：与页面底色同一色系、略深一档，底部平滑过渡到页面底色 */
-  --lp-hero-bg: color-mix(in oklab, @arcoblue-1 100%, #ffffff);
+  --lp-hero-bg: color-mix(in oklab, @arcoblue-1 30%, #ffffff);
   --p-surface: #ffffff;
   --p-ink: @gray-10;
   --p-muted: @gray-8;
@@ -14,11 +16,17 @@
   --p-accent-ink: #ffffff;
   --p-action: @arcoblue-6;
   --p-action-ink: #ffffff;
+  /* 标题关键词渐变的另一端：主色的亮一档 */
+  --lp-grad-end: @arcoblue-5;
+  /* 页面级主按钮（浅色区域）：近黑，与蓝色关键词形成「黑 + 蓝」的强对比 */
+  --lp-btn: @gray-10;
+  --lp-btn-ink: #ffffff;
   --p-accent-soft: @arcoblue-1;
   --p-accent-deep: @arcoblue-9;
   /* 深色侧（首屏与结尾）：带主色蓝调的深海军蓝。取主色的色相混入蓝黑，不用色阶里偏靛的第九、十级蓝 */
-  --p-inv-bg: color-mix(in oklab, @arcoblue-6 20%, #0a0f1a);
-  --p-inv-surface: color-mix(in oklab, @arcoblue-6 14%, #101828);
+  /* 深色侧：更接近纯黑，蓝相减半，光弧与白色窗口更突出 */
+  --p-inv-bg: color-mix(in oklab, @arcoblue-6 10%, #070b12);
+  --p-inv-surface: color-mix(in oklab, @arcoblue-6 8%, #0d1420);
   --p-inv-ink: #ffffff;
   --p-inv-muted: @gray-4;
   /* 深色侧的按钮仍用主色：亮一级的蓝上白字只有 3.4:1，主色蓝上是 5.2:1 */
@@ -38,4 +46,6 @@
   --display-tracking-xl: -0.02em;
   --display-stretch: 96%;
   --ly-scale: 1.04;
+  /* 板块上下留白从默认 144px 收到 96–128px，页面更紧凑、有呼吸节奏 */
+  --air-side: clamp(6rem, 8vw, 8rem);
 }

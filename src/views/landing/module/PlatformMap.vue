@@ -23,15 +23,35 @@
     sources: SOURCES,
     // 核心用主色（组件默认是墨色方块），与连线、光点和页面的蓝白体系统一
     core: { label: '统一认证', icon: 'ui:shield-check', tone: 'accent' },
+    // 三列节点的最大间距：默认 96px 会让节点挤在容器中间，这里放宽让节点随全宽容器铺开
+    gapMax: 200,
     targets: TARGETS,
   });
   const sourceNames = SOURCES.map((item) => item.label).join('、');
   const targetNames = TARGETS.map((item) => item.label).join(' · ');
+
+  const STATS: Readonly<{ value: string; unit: string; note: string }[]> = [
+    { value: '5', unit: '类认证页', note: '登录、注册、找回密码、MFA、授权确认，每一页都能换成租户自己的品牌' },
+    { value: '3', unit: '种二次验证', note: '认证器、短信验证码、Passkey' },
+    { value: '5', unit: '类审计', note: 'IAM 安全审计、登录日志、操作日志、Flow 解析、受保护字段揭示' },
+    { value: '6', unit: '大管理域', note: '工作台、组织与权限、应用与身份、安全与审计、租户配置、运维中心' },
+  ];
 </script>
 
 <template>
   <section id="map" class="section own" data-own="map" aria-labelledby="map-h">
     <div class="wrap">
+      <div class="lp-stats">
+        <ul class="lp-stats__wrap">
+          <li v-for="stat in STATS" :key="stat.unit" class="lp-stats__item">
+            <p class="lp-stats__figure">
+              <b>{{ stat.value }}</b>
+              <span>{{ stat.unit }}</span>
+            </p>
+            <p class="lp-stats__note">{{ stat.note }}</p>
+          </li>
+        </ul>
+      </div>
       <div class="section-head">
         <h2 id="map-h" data-reveal="heading"
           ><span class="lp-keep">应用、</span><span class="lp-keep">身份源、</span><span class="lp-keep">平台，</span

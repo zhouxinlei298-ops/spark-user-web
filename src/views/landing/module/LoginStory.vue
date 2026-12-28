@@ -37,7 +37,7 @@
   const stepIndex = computed(() => beatOf(progress.value, STEPS.length));
   const current = computed(() => STEPS[stepIndex.value] ?? STEPS[0]);
 
-  /** 功能全景：七组，每一项都是管理台里的一个页面、菜单或配置项。 */
+  /** 功能全景：七组，每一项都是管理控制台里的一个页面、菜单或配置项。 */
   const MATRIX: Readonly<{ name: string; items: readonly string[] }[]> = [
     {
       name: '统一登录',
@@ -84,9 +84,11 @@
     },
   ];
 
-  // 来源：同一个位置的两个时刻。宽屏上随滚动，上层（登录页）像一张纸被向上抽走，露出下层（授权页）；其余环境上下排列。
+  // 来源：宽屏上窗口钉在原位，滚动到一半时登录页直接切换成授权确认页；其余环境上下排列。
   const sourceTrack = ref<HTMLElement | null>(null);
-  const { progress: sourceFade, pinnable: sourcePinned } = useScrollProgress(sourceTrack, () => window.innerHeight * 0.6);
+  const { progress: sourceProgress, pinnable: sourcePinned } = useScrollProgress(sourceTrack, () => window.innerHeight * 0.5);
+  /** 前一半滚动显示登录页，后一半直接切换到授权确认页。 */
+  const sourceView = computed(() => (sourceProgress.value < 0.5 ? 'signin' : 'consent'));
 
   // 功能全景：手机上每组是一个可展开的折叠项（默认收起），桌面是普通的标题加列表。
   const NARROW_QUERY = '(max-width: 760px)';
@@ -140,40 +142,36 @@
 </script>
 
 <template>
-  <!-- 来源：登录请求从应用带到平台。窗口先是登录页，随滚动淡出，露出同一位置上的授权确认页。 -->
+  <!-- 来源：宽屏上窗口钉在原位，滚动到一半时登录页直接切换成授权确认页。 -->
   <section
     id="source"
     ref="sourceTrack"
-    class="section own"
-    :class="{ 'lp-source--pinned': sourcePinned }"
+    class="section own lp-source"
+    :class="{ 'is-pinned': sourcePinned }"
     data-own="source"
     aria-labelledby="source-h"
   >
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="source-h" data-reveal="heading">登录请求，从应用<em class="lp-key">带到平台</em></h2>
-      </div>
-      <div class="grid">
-        <div class="span-8 start-2">
-          <div class="lp-xfade">
-            <div class="lp-xfade__layer"><AppWindow view="consent" /></div>
-            <div class="lp-xfade__layer is-over" :style="{ '--p': sourceFade }">
-              <div class="lp-xfade__sheet"><AppWindow view="signin" /></div>
-            </div>
-          </div>
+    <div class="lp-source__stage">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="lp-sec-tag">01 · 登录请求</p>
+          <h2 id="source-h" data-reveal="heading">登录请求，从应用<em class="lp-key">带到平台</em></h2>
         </div>
-        <p class="span-4 start-2 lp-note">报表中心把用户送到统一登录页，「正在访问」一栏写着应用名。账号和密码只在这里输入一次。</p>
-        <p class="span-4 start-7 lp-note">登录之后，授权页告诉用户是哪个应用、要哪些权限，再由用户点「同意并授权」。</p>
+        <div class="grid">
+          <div class="span-8 start-2 lp-source__win"><AppWindow :key="sourceView" :view="sourceView" /></div>
+          <p class="span-4 start-2 lp-note">报表中心把用户送到统一登录页，「正在访问」一栏写着应用名。账号和密码只在这里输入一次。</p>
+          <p class="span-4 start-7 lp-note">登录之后，授权页告诉用户是哪个应用、要哪些权限，再由用户点「同意并授权」。</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 功能全景：七组，每一项都对应管理台里的一个页面或配置。 -->
+  <!-- 功能全景：七组，每一项都对应管理控制台里的一个页面或配置。 -->
   <section id="needs" class="section own" data-own="needs" aria-labelledby="needs-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="needs-h" data-reveal="heading"><span class="lp-keep">从登录到运维，</span><em class="lp-key">功能都在这里</em></h2>
-        <p class="t-lead">下面每一项，都是管理台里的一个页面或一组配置。</p>
+        <p class="t-lead">下面每一项，都是管理控制台里的一个页面或一组配置。</p>
       </div>
       <div class="lp-matrix" data-reveal="fade">
         <component :is="isNarrow ? 'details' : 'div'" v-for="group in MATRIX" :key="group.name" class="lp-matrix__group">
@@ -202,6 +200,7 @@
     <div class="lp-stages__stage">
       <div class="lp-stages__wrap">
         <div class="lp-stages__copy">
+          <p class="lp-sec-tag">02 · 一次登录</p>
           <h2 id="login-h" class="lp-stages__heading">一次登录，<em class="lp-key">四步</em>走完</h2>
           <ol class="lp-steps">
             <li
@@ -265,7 +264,7 @@
   <section id="transfer" class="section own" data-own="transfer" aria-labelledby="transfer-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="transfer-h" data-reveal="heading">授权码沿登记的<em class="lp-key">回调地址</em>回到应用</h2>
+        <h2 id="transfer-h" data-reveal="heading">授权码沿登记的<em class="lp-key">回调地址</em><span class="lp-keep">回到应用</span></h2>
         <p class="t-lead">用户同意之后，平台把授权码送到应用的「登录回调地址」。应用再拿授权码换取令牌。</p>
       </div>
       <div class="grid">

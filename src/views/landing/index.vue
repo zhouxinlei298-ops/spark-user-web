@@ -4,14 +4,12 @@
   import LoginStory from './module/LoginStory.vue';
   import NextSteps from './module/NextSteps.vue';
   import PlatformMap from './module/PlatformMap.vue';
-  import StatsBand from './module/StatsBand.vue';
   import { CONSOLE_HREF, WEB_REPOS } from './links';
 </script>
 
 <template>
   <main id="top">
     <HeroOpening />
-    <StatsBand />
     <PlatformMap />
     <LoginStory />
     <ConsoleStory />

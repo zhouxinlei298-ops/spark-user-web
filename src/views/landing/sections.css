@@ -1,6 +1,41 @@
+/* 字号契约：首屏标题 46px → 板块标题 40px → 卡片/步骤标题 18px → 板块正文 16px（lp-note、清单行）
+   → 卡片内说明 15px（矩阵项、三卡引导、数据带说明、事件行）→ 元信息 14px（页脚、小注）
+   → 编号标签 13px mono；数据带大数字 80px。行高：正文 1.55，长说明 1.7，窗口内产品界面固定 13px。 */
+
 /* 标题里的关键词：强调语气靠主色，不用斜体 */
 /* 关键词不被从中间断开，标题在它前面或后面换行 */
 h1 .lp-key, h2 .lp-key { font-style: normal; color: var(--heading-key); white-space: nowrap; }
+/* 关键词渐变：主色 → 亮一档 */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  h1 .lp-key, h2 .lp-key {
+    /* 两端走令牌：深色时段与深色结尾段改写 --lp-key-from/to 提亮，非渐变浏览器仍用上面的 color */
+    background-image: linear-gradient(100deg, var(--lp-key-from, var(--p-accent)) 30%, var(--lp-key-to, var(--lp-grad-end)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+/* 板块编号标签：mono 小字 + 短横线，串起整页叙事 */
+.lp-sec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0 0 var(--s-3, 12px);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--p-accent);
+}
+.lp-sec-tag::before {
+  content: "";
+  inline-size: 2.25rem;
+  block-size: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+/* 板块标题统一收敛一档（样式库默认 56px 偏大） */
+main h2 { font-size: clamp(1.5rem, 2.4vw, 2.5rem); font-weight: 600; }
 /* 标题里不能拆开的短语 */
 .lp-keep { white-space: nowrap; }
 /* 极窄屏（含放大字号）：一行放不下时允许换行，宁可断在字中间也不横向溢出 */
@@ -11,39 +46,52 @@ h1 .lp-key, h2 .lp-key { font-style: normal; color: var(--heading-key); white-sp
 /* 各板块的构图。间距、容器与标题层级交给 kit 的 section 模块；这里只管每一块自己的排布。 */
 .lp-note { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--muted); }
 .lp-note b { color: var(--ink); font-weight: 600; }
-.lp-note--large { font-size: clamp(1.125rem, 1.4vw, 1.5rem); line-height: 1.45; }
+/* 被拦下板块的说明：正常正文字号，行距放宽，灰调更轻 */
+.lp-note--large { font-size: 1.0625rem; line-height: 1.7; color: color-mix(in oklab, var(--muted) 88%, var(--bg)); }
 .lp-note--tight { margin-block-start: var(--s-3, 12px); }
 .lp-note--send { text-align: end; }
-/* 两条说明的中缝对齐窗口主区两栏的接缝：主区在侧栏（172px）与内边距（16px）之后 */
-.lp-seam { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-5, 24px); padding-inline-start: 188px; margin-block-start: var(--s-4, 16px); }
+/* 两条说明的中缝对齐窗口主区两栏的接缝：窗口宽 W 时接缝在 W/2 + 72px
+   （侧栏 172 + 主区内边距 16 + 两栏各半）。首列占位到接缝，「发出去」右对齐贴缝，
+   「收得到」从缝后一档起排；列宽随容器自动跟随，不再固定 188px */
+.lp-seam { display: grid; grid-template-columns: calc(50% + 72px) minmax(0, 1fr); gap: 0 28px; margin-block-start: var(--s-4, 16px); }
+.lp-seam .lp-note--send { grid-column: 1; justify-self: end; }
 .lp-seam .lp-note { max-inline-size: 36ch; }
-.lp-seam .lp-note--get { justify-self: start; }
+.lp-seam .lp-note--get { grid-column: 2; justify-self: start; }
 .ui-icon { stroke-width: 2; }
 
-/* 来源：同一个位置的两个时刻。下层撑高，上层随滚动被向上抽走（宽屏）；其余环境上下排列 */
-.lp-xfade { position: relative; }
-.lp-xfade__layer { min-inline-size: 0; }
-.lp-xfade .aw__card { min-block-size: 33rem; align-content: center; }
-.lp-source--pinned .lp-xfade__layer { position: absolute; inset: 0; }
-.lp-source--pinned .lp-xfade__layer:first-child { position: relative; }
-/* 上层像一张纸从底部向上收起（--p 由滚动进度给出，0 到 1）：可见部分始终清晰，底边有一道落在下层上的阴影 */
-.lp-xfade__sheet { min-inline-size: 0; }
-.lp-source--pinned .is-over { inset: 0 0 auto 0; block-size: calc((1 - var(--p, 0)) * 100%); overflow: hidden; box-shadow: 0 18px 28px -12px rgb(0 0 0 / 28%); will-change: block-size; }
-.lp-source--pinned .is-over > .lp-xfade__sheet { position: absolute; inset: 0 0 auto 0; }
-.lp-xfade__layer + .lp-xfade__layer { margin-block-start: var(--s-4, 16px); }
-.lp-source--pinned .lp-xfade__layer + .lp-xfade__layer { margin-block-start: 0; }
+/* 来源：宽屏固定舞台——窗口钉在原位，滚动到一半时登录页直接切换成授权确认页 */
+main > section.lp-source { padding: 0; }
+.lp-source.is-pinned { block-size: 150vh; }
+.lp-source.is-pinned .lp-source__stage { position: sticky; top: 0; block-size: 100vh; display: grid; align-items: safe center; overflow: clip; }
+/* 固定期间两条注释退出：标题 + 窗口要完整装进一屏（常见笔记本视口高度 820–900px）。
+   内容仍超出时 safe center 退化为顶部对齐——宁裁底部注释，也不裁标题 */
+.lp-source.is-pinned .grid > .lp-note { display: none; }
+@media (min-width: 768px) and (max-height: 920px) {
+  .lp-source.is-pinned .aw__auth { padding-block: 20px; }
+  .lp-source.is-pinned .aw__foot { padding-block: 8px 12px; }
+}
+@media (min-width: 768px) and (max-height: 820px) {
+  .lp-source.is-pinned .aw__auth { padding-block: 14px; gap: 20px; }
+}
+.lp-source:not(.is-pinned) .lp-source__stage { padding-block: var(--air-side, 128px); }
+/* 两个视图高度接近，给窗口容器一个最小高度顶部对齐，切换不跳动 */
+.lp-source__win { min-block-size: 34rem; display: grid; align-content: start; }
 
 /* 条件：名称挨着事实，排成可读的列 */
 .lp-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 4vw, 4rem); }
 .lp-facts__row { display: grid; grid-template-columns: minmax(8em, 12rem) minmax(0, 1fr); gap: 16px; padding-block: 14px; box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--ink) 13%, transparent); }
-.lp-facts dt { margin: 0; font-weight: 600; color: var(--ink); }
-.lp-facts dd { margin: 0; line-height: 1.55; color: var(--muted); }
+.lp-facts dt { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.lp-facts dd { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--muted); }
 .lp-facts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: var(--s-7, 48px); }
 .lp-facts--three .lp-facts__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 
 /* 四步：宽屏固定舞台，滚动一屏换一步 */
 /* 同样高过 kit 的 main > :is(section, .section)：固定舞台的轨道高度要精确，不吃它的上下内边距 */
 main > section.lp-stages { padding: 0; margin-block-start: var(--s-5, 24px); }
+/* 中段的呼吸点：固定舞台整段铺一片极淡的蓝雾，同色系、边缘渐隐 */
+main > section.lp-stages {
+  background: radial-gradient(72% 62% at 50% 46%, color-mix(in oklab, var(--p-accent) 7%, transparent), transparent 76%);
+}
 .lp-stages { position: relative; }
 /* 轨道高度 = 每步半屏 × 步数 + 舞台一屏；与 LoginStory.vue 里的 BEAT 保持一致 */
 .lp-stages.is-pinned { block-size: calc(var(--beats, 4) * 50vh + 100svh); }
@@ -52,8 +100,12 @@ main > section.lp-stages { padding: 0; margin-block-start: var(--s-5, 24px); }
 .lp-stages__wrap { box-sizing: border-box; inline-size: min(100%, calc(var(--container, 1240px) + 2 * var(--gut, 80px))); margin-inline: auto; padding-inline: max(var(--gut, 80px), 24px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
 /* 舞台里的窗口顶部对齐一个固定高度的容器：视图高矮不同时，窗口栏不上下跳 */
 .lp-stages__pin { display: grid; align-content: start; block-size: 40.25rem; }
-.lp-stages__heading { margin: 0 0 var(--s-6, 32px); font-size: clamp(1.75rem, 3.4vw, 3.5rem); line-height: 1.08; font-weight: var(--display-weight, 500); letter-spacing: var(--display-tracking, -0.02em); text-wrap: balance; }
+.lp-stages__heading { margin: 0 0 var(--s-6, 32px); font-size: clamp(1.5rem, 2.4vw, 2.5rem); line-height: 1.1; font-weight: 600; letter-spacing: var(--display-tracking, -0.02em); text-wrap: balance; }
 .lp-stages:not(.is-pinned) .lp-stages__wrap { padding-block: var(--s-6, 32px); }
+/* 平铺环境（窄屏、触屏、减少动效）：每步带自己的窗口纵向排布，不再占两列——
+   否则窗口嵌进左侧文字列、右侧 7fr 整列空置 */
+.lp-stages:not(.is-pinned) .lp-stages__wrap { grid-template-columns: minmax(0, 1fr); }
+.lp-stages:not(.is-pinned) .lp-step__win { max-inline-size: 46rem; }
 .lp-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-5, 24px); }
 .lp-step { display: grid; gap: var(--s-3, 12px); }
 .lp-step__text { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; }
@@ -93,7 +145,7 @@ main > section.lp-stages { padding: 0; margin-block-start: var(--s-5, 24px); }
 .lp-next h3 { margin: 0 0 4px; font-size: 1.125rem; font-weight: 600; }
 .lp-next p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--muted); }
 .lp-close { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4, 16px) var(--s-6, 32px); margin-block-start: var(--s-8, 96px); }
-.lp-close__note { margin: 0; max-inline-size: 30ch; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; }
+.lp-close__note { margin: 0; max-inline-size: 30ch; font-size: clamp(1.125rem, 1.25vw, 1.25rem); line-height: 1.4; }
 .lp-repos { margin: var(--s-8, 96px) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5, 24px); }
 .lp-repos__group { display: grid; gap: var(--s-2, 8px); padding-block-start: var(--s-4, 16px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 13%, transparent); }
 .lp-repos dt { font-size: 0.875rem; color: var(--muted); }
@@ -125,7 +177,9 @@ main > section.lp-stages { padding: 0; margin-block-start: var(--s-5, 24px); }
   .lp-stages__wrap { grid-template-columns: minmax(0, 1fr); padding-inline: 24px; }
   .lp-switch__row, .lp-next, .lp-repos { grid-template-columns: minmax(0, 1fr); }
   .lp-note--send { text-align: start; }
-  .lp-seam { grid-template-columns: minmax(0, 1fr); padding-inline-start: 0; gap: var(--s-3, 12px); }
+  .lp-seam { grid-template-columns: minmax(0, 1fr); gap: var(--s-3, 12px); }
+  .lp-seam::before { display: none; }
+  .lp-seam .lp-note--send, .lp-seam .lp-note--get { grid-column: 1; }
   .lp-prints__item { transform: none; }
   .lp-close { flex-direction: column; align-items: flex-start; }
 }
@@ -147,7 +201,7 @@ summary.lp-matrix__head::-webkit-details-marker { display: none; }
 .lp-split { align-items: start; }
 .lp-split__copy { display: grid; gap: var(--s-5, 24px); align-self: center; }
 /* 分栏里的标题列宽有限：字号随视口收缩，保证在 1024 与 320 宽度下不超过两行 */
-.lp-split__copy h2 { font-size: clamp(1.75rem, 3.4vw, 3.25rem); }
+.lp-split__copy h2 { font-size: clamp(1.5rem, 2.4vw, 2.375rem); }
 .lp-split__win { min-inline-size: 0; }
 .lp-facts--stack { grid-template-columns: minmax(0, 1fr); margin: 0; }
 .lp-facts--stack .lp-facts__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -161,6 +215,11 @@ summary.lp-matrix__head::-webkit-details-marker { display: none; }
 [data-own="next"].bg-deep { background-size: 100% 78%; background-repeat: no-repeat; background-color: var(--bg); }
 /* 大字关键词略提亮；小字（步骤序号）提亮更多，保证 4.5:1 */
 .bg-deep .lp-key { color: color-mix(in oklab, var(--action) 80%, white); }
+.bg-deep h1 .lp-key, .bg-deep h2 .lp-key {
+  /* 渐变分支不消费 color：深色底上直接改写渐变两端（见文件头部 lp-key 的 @supports 规则） */
+  --lp-key-from: color-mix(in oklab, var(--action) 62%, white);
+  --lp-key-to: color-mix(in oklab, var(--action) 85%, white);
+}
 .bg-deep .lp-next__num, .bg-deep .lp-repos dt { color: color-mix(in oklab, var(--action) 55%, white); }
 .bg-deep .lp-repos dt { color: var(--muted); }
 .bg-deep .lp-matrix__group, .bg-deep .lp-next__step, .bg-deep .lp-repos__group { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 22%, transparent); }
@@ -181,7 +240,13 @@ summary.lp-matrix__head::-webkit-details-marker { display: none; }
 /* 标题按常规方式换行：按词加了不换行保护后，「均衡换行」会把它均分成三行 */
 [data-own="map"] h2 { text-wrap: wrap; }
 /* 容器给一个基础高度，节点放不下时图会把 --dg-min 抬高 */
-.lp-diagram { position: relative; margin-block-start: var(--s-5, 24px); min-block-size: max(clamp(22rem, 40vw, 34rem), var(--dg-min, 0px)); }
+/* 关系图突破内容栏、铺满视口宽（与全宽背景带一致），节点分布到整个画面 */
+/* 关系图与内容区同宽（1240px 内容栏内） */
+.lp-diagram {
+  position: relative;
+  margin-block-start: var(--s-5, 24px);
+  min-block-size: max(clamp(20rem, 30vw, 30rem), var(--dg-min, 0px));
+}
 .lp-diagram > .dg { position: absolute; inset: 0; z-index: 1; }
 /* 手机上关系图只显示图标：图下补一份文字说明（图的 alt 已有完整等价文字，这里对读屏隐藏） */
 .lp-diagram__legend { display: none; }
@@ -191,24 +256,135 @@ summary.lp-matrix__head::-webkit-details-marker { display: none; }
   .lp-diagram__legend b { flex-basis: 100%; font-weight: 600; color: var(--ink); }
 }
 
-/* ---------- 数据带：紧跟首屏的一条四格数字，上下留白比常规板块紧 ---------- */
-main > section.lp-stats { padding-block: var(--s-6, 32px); }
-main > section.lp-stats + section { padding-block-start: var(--s-7, 48px); }
-.lp-stats__wrap { box-sizing: border-box; inline-size: min(100%, calc(var(--container, 1240px) + 2 * var(--gut, 80px))); margin-inline: auto; padding-inline: max(var(--gut, 80px), 20px); margin-block: 0; padding-block: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5, 24px); }
+/* ---------- 数据带：首屏之后的四格数字，与关系图同属一个板块 ---------- */
+.lp-stats { margin-block-end: var(--s-6, 32px); }
+/* 在关系图板块内：跟随外层 wrap，不再有自己的容器宽度 */
+.lp-stats__wrap { box-sizing: border-box; inline-size: 100%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5, 24px); }
 .lp-stats__item { display: grid; gap: var(--s-2, 8px); align-content: start; padding-block-start: var(--s-3, 12px); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 16%, transparent); }
 /* 数字与单位同行；放大字号放不下时单位换到下一行 */
 .lp-stats__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; }
 .lp-stats__figure b { font-size: clamp(2.75rem, 5.5vw, 5rem); line-height: 1; font-weight: 600; letter-spacing: -0.03em; color: var(--action); font-variant-numeric: tabular-nums; }
 .lp-stats__figure span { font-size: clamp(1.125rem, 1.5vw, 1.5rem); font-weight: 600; color: var(--ink); }
-.lp-stats__note { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); }
+.lp-stats__note { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--muted); }
 
-/* ---------- 通栏窗口：超出内容栏、铺满视口宽；所在板块裁掉横向溢出 ---------- */
-[data-own="console"] { overflow-x: clip; }
-.lp-bleed { inline-size: 100vi; margin-inline: calc((100% - 100vi) / 2); }
 
 @media (max-width: 760px) {
   .lp-stats__wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 359px) {
   .lp-stats__wrap { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 04 身份与权限：三张清单卡片（与窗口同质感：白底、发丝描边、柔和阴影） ---------- */
+.lp-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5, 24px); margin-block-start: var(--s-5, 24px); }
+.lp-trio__card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3, 12px);
+  padding: 24px 22px;
+  background: var(--surface);
+  border-radius: var(--r-md, 12px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 24px 48px -24px rgb(0 0 0 / 12%);
+}
+/* 三张卡做区分：顶部 mono 序号；中间卡用主色的极淡 tint，打破三等分 */
+.lp-trio__num { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.05em; color: var(--p-accent); }
+.lp-trio__card:nth-child(2) { background: color-mix(in oklab, var(--p-accent) 5%, var(--surface)); }
+.lp-trio__card h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.lp-trio__lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--muted); }
+.lp-trio .lp-facts--stack { margin-block-start: var(--s-2, 8px); }
+.lp-trio .lp-facts__row { padding-block: 10px; }
+.lp-trio .lp-facts__row:last-child { box-shadow: none; }
+
+/* ---------- 08 运维：事件行清单 ---------- */
+.lp-events { margin-block-start: var(--s-5, 24px); background: var(--surface); border-radius: var(--r-md, 12px); box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 24px 48px -24px rgb(0 0 0 / 12%); overflow: hidden; }
+.lp-events__head, .lp-events__row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) minmax(10rem, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 22px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.lp-events__head { color: var(--muted); box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--p-ink) 12%, transparent); }
+.lp-events__row { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--p-ink) 8%, transparent); }
+.lp-events__row:last-child { box-shadow: none; }
+.lp-events__time { font-family: var(--font-mono); color: var(--muted); }
+.lp-events__name { font-weight: 500; }
+.lp-events__status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); justify-self: start; }
+.lp-events__status::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor; }
+.lp-events__status.is-ok { color: var(--ink); }
+.lp-events__status.is-wait { color: var(--p-accent); }
+
+@media (max-width: 1023px) {
+  .lp-trio { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  /* 窄屏事件行重排成「事件名通栏 + 时间/状态两列」，原三格表头对不上新结构，直接隐藏 */
+  .lp-events__head { display: none; }
+  .lp-events__head, .lp-events__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 12px 16px; }
+  .lp-events__status { grid-column: 2; grid-row: 2; }
+  .lp-events__name { grid-column: 1 / -1; grid-row: 1; }
+  .lp-events__time { grid-row: 2; }
+}
+
+/* ---------- 全宽背景带 ----------
+   内容栏保持 1240px 不变；这些段落的背景铺满整个视口宽度，
+   上下渐隐、同色系淡蓝，让中段的背景也「到窗口边缘」。 */
+
+
+/* 关系图节点：去掉描边框，只留柔和阴影（与整页一致） */
+.lp-diagram .dg { --dg-border: transparent; }
+
+/* ---------- 整页光斑（参照 DeepSeek 首页的柔和模糊色块） ----------
+   四团极淡的主色光晕分散在页面各处，随滚动经过不同的光晕区域。 */
+body.bg-paper {
+  background-image:
+    radial-gradient(36% 30% at 10% 6%, color-mix(in oklab, var(--p-accent) 9%, transparent), transparent 72%),
+    radial-gradient(28% 26% at 88% 20%, color-mix(in oklab, var(--p-accent) 7%, transparent), transparent 72%),
+    radial-gradient(40% 32% at 52% 58%, color-mix(in oklab, var(--p-accent) 5.5%, transparent), transparent 74%),
+    radial-gradient(32% 28% at 18% 88%, color-mix(in oklab, var(--p-accent) 7%, transparent), transparent 72%);
+}
+
+/* ---------- 夜晚 / 黄昏：整页深色适配 ----------
+   中段所有板块跟随深色变量；白色产品窗口保持白色浮在深色上；
+   卡片、事件行转深色表面；光斑换成深色调。 */
+html[data-hero-phase="dusk"] body,
+html[data-hero-phase="night"] body {
+  --bg: var(--p-inv-bg);
+  --ink: var(--p-inv-ink);
+  --muted: var(--p-inv-muted);
+  --surface: var(--p-inv-surface);
+  --heading-ink: var(--p-inv-ink);
+  --heading-key: color-mix(in oklab, var(--p-accent) 62%, white);
+  --lp-key-from: color-mix(in oklab, var(--p-accent) 55%, white);
+  --lp-key-to: color-mix(in oklab, var(--p-accent) 80%, white);
+  background-image:
+    radial-gradient(36% 30% at 10% 6%, color-mix(in oklab, var(--p-accent) 13%, transparent), transparent 72%),
+    radial-gradient(28% 26% at 88% 20%, color-mix(in oklab, var(--p-accent) 10%, transparent), transparent 72%),
+    radial-gradient(40% 32% at 52% 58%, color-mix(in oklab, var(--p-accent) 8%, transparent), transparent 74%),
+    radial-gradient(32% 28% at 18% 88%, color-mix(in oklab, var(--p-accent) 10%, transparent), transparent 72%);
+}
+/* 深色下的卡片阴影加深，白窗口浮起更明显 */
+html[data-hero-phase="dusk"] body .aw,
+html[data-hero-phase="night"] body .aw,
+html[data-hero-phase="dusk"] body .lp-trio__card,
+html[data-hero-phase="night"] body .lp-trio__card,
+html[data-hero-phase="dusk"] body .lp-events,
+html[data-hero-phase="night"] body .lp-events {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 32px 64px -24px rgb(0 0 0 / 55%);
+}
+/* 深色下的编号标签与序号提亮 */
+html[data-hero-phase="dusk"] body .lp-sec-tag,
+html[data-hero-phase="night"] body .lp-sec-tag,
+html[data-hero-phase="dusk"] body .lp-trio__num,
+html[data-hero-phase="night"] body .lp-trio__num {
+  color: color-mix(in oklab, var(--p-accent) 70%, white);
+}
+
+/* 夜晚时段：关系图节点转深色卡（节点底色取自 --card，不随语义变量切换，这里显式覆写） */
+html[data-hero-phase="dusk"] .lp-diagram .dg,
+html[data-hero-phase="night"] .lp-diagram .dg {
+  --card: var(--p-inv-surface);
+  --dg-node: oklab(from var(--p-inv-surface) calc(l + 0.03) a b);
 }

@@ -5,17 +5,20 @@
   display: grid;
   isolation: isolate;
   --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
-  min-block-size: min(96svh, 78vw);
+  /* 46rem 下限：平板竖屏等窄长视口上 78vw 会把首屏压扁到一屏装不下开场 */
+  block-size: min(100svh, max(78vw, 46rem));
+  min-block-size: 0;
+  overflow: hidden;
   padding: var(--space);
   gap: clamp(.85rem, 1.65vw, 2rem);
   align-items: center;
-  grid-template-columns: 2fr 3fr 3fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
-    "menu menu menu"
-    "work work work"
-    "title title context"
-    ". . action";
+    "menu menu"
+    "title work"
+    "context work"
+    "action work";
 }
 .ts-exploded > * {
   margin: 0;
@@ -38,27 +41,39 @@
   overflow-wrap: anywhere;
   justify-content: space-between;
 }
+/* 标题在左列、两行，字号随视口收缩；右列留给产品窗口 */
 .ts-exploded > .title {
   grid-area: title;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  font-size: clamp(2rem, 4.8vw, 6.75rem);
-  font-weight: 635;
-  letter-spacing: -0.024em;
-  line-height: 0.99;
-  justify-self: end;
-  text-align: end;
+  font-size: clamp(1.6rem, 3vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  justify-self: start;
+  text-align: start;
+  align-self: end;
 }
 .ts-exploded > .work {
   grid-area: work;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5vw;
+  min-inline-size: 0;
+}
+/* 窗口完整显示：高度加大一档、整体下移一点 */
+.ts-exploded > .work {
+  align-items: center;
+}
+/* 窗口自然高度显示 */
+.ts-exploded > .work .aw {
+  max-block-size: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .ts-exploded > .context {
   grid-area: context;
-  font-size: clamp(1.125rem, 1.25vw, 1.5rem);
+  font-size: clamp(1.0625rem, 1.05vw, 1.375rem);
   max-inline-size: 41ch;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -67,8 +82,13 @@
 .ts-exploded > .action {
   grid-area: action;
   justify-self: start;
+  align-self: start;
   min-inline-size: min-content;
   overflow-wrap: break-word;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
 }
 .ts-exploded > .work > * {
   min-inline-size: 0;
@@ -129,7 +149,7 @@
 }
 .ts-exploded > .title {
   font-family: var(--font-display);
-  font-weight: 520;
+  font-weight: 600;
   letter-spacing: normal;
 }
 .ts-exploded > .menu {
@@ -149,8 +169,8 @@
   display: none;
 }
 :is(.ts-exploded > .action, .lp-close) > .ts-button {
-  --ts-fill: var(--action);
-  --ts-label: var(--button-text, var(--paper, #fff));
+  --ts-fill: var(--lp-btn, var(--action));
+  --ts-label: var(--lp-btn-ink, #fff);
   display: inline-block;
   align-content: center;
   position: relative;
@@ -167,7 +187,7 @@
   background: var(--ts-fill);
   text-decoration: none;
   font: inherit;
-  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  font-size: clamp(0.9375rem, 1.05vw, 1.125rem);
   font-weight: 590;
   line-height: 1.28;
   letter-spacing: normal;
@@ -306,74 +326,12 @@ main > section.ts-exploded {
   padding: var(--space);
   row-gap: clamp(1.5rem, 3vw, 3.5rem);
   color: var(--ink);
-  background: linear-gradient(to bottom, var(--lp-hero-bg) calc(100% - 160px), var(--bg));
+  background:
+    var(--g-fine-dither),
+    radial-gradient(56% 46% at 66% 44%, color-mix(in oklab, var(--p-accent) 13%, transparent), transparent 80%),
+    linear-gradient(to bottom, var(--lp-hero-bg) calc(100% - 160px), var(--bg));
 }
-/* 桌面端主标题成一行大字（十来个字正好占满标题所在的列） */
-@media (min-width: 761px) {
-  main > section.ts-exploded > .title { font-size: clamp(2.5rem, 5.1vw, 7rem); line-height: 1.04; }
-}
-
-/* ---------- 本页的组装：一个应用窗口的三个部件，沿组装轴（右下）着色，按先后顺序合拢 ----------
-   底层是管理控制台；两张部件卡（登录、授权确认）推开时沿组装轴向右下错开、露出左侧的控制台，
-   合拢后回到中间叠放。部件始终落在底层窗口的边界之内，不压菜单，也不碰下面的标题。 */
-.ts-exploded > .menu > .menu__home { display: inline-flex; align-items: center; gap: 10px; }
-.menu__logo { display: block; flex: none; inline-size: 28px; block-size: 29px; }
-.ts-exploded > .menu > a:not(.menu__home) { font-size: clamp(1rem, 0.8rem + 0.36vw, 1.325rem); font-weight: 500; }
-
-.xas { position: relative; inline-size: min(100%, 60rem); margin-inline: auto; }
-.xas__base { position: relative; inline-size: 100%; }
-/* 底层窗口露出约 400px 高；行数多于露出高度时，底部渐隐 */
-.xas__base > .aw {
-  block-size: clamp(19rem, 50svh, 25rem);
-  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-}
-/* 两张部件卡左右并排，互不遮挡；推开时沿组装轴对称分开（左卡向左上、右卡向右下），都留在底层窗口之内 */
-.xas__part { position: absolute; z-index: 2; inline-size: min(30%, 17.5rem); will-change: transform; }
-.xas__part--a {
-  left: 33%; top: 4%;
-  transform: translate(calc((1 - var(--a, 1)) * -14%), calc((1 - var(--a, 1)) * -3%));
-  filter: drop-shadow(8px 8px 0 rgb(0 0 0 / 9%));
-}
-.xas__part--b {
-  left: 64%; top: 8%;
-  transform: translate(calc((1 - var(--b, 1)) * 14%), calc((1 - var(--b, 1)) * 3%));
-  filter: drop-shadow(14px 14px 0 rgb(0 0 0 / 7%));
-}
-/* 首屏里的窗口与卡片：阴影紧贴边缘。组件库默认的阴影向下偏移三四十像素、再扩散五六十像素，
-   会盖到下方的标题（手机上是下一个窗口的名称）上 */
-.xas .aw.ui-panel,
-.xas .aw--bare .aw__card { box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 20px -10px rgb(0 0 0 / 24%); }
-/* 两个部件只留各自最要紧的几行 */
-.xas__part--a .awc__check, .xas__part--a .awc__links, .xas__part--a .awc__alt,
-.xas__part--b .awc__tip, .xas__part--b .awc__scopes li:nth-child(n+3) { display: none; }
-.xas__name { display: none; font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .xas__part { transition: transform 90ms linear; }
-}
-/* 较矮的视口（如 760–860px 高）：收紧开场的行距，让「进入管理控制台」完整留在首屏 */
-@media (max-height: 860px) {
-  main > section.ts-exploded { row-gap: var(--s-5, 24px); }
-}
-
-/* 平板（761–1024px）：底层窗口较窄，部件卡加宽并各减一块，避免被挤得很窄很高、长出窗口压到说明 */
-@media (min-width: 761px) and (max-width: 1024px) {
-  .xas__part { inline-size: min(40%, 15rem); }
-  .xas__part--a { left: 10%; }
-  .xas__part--b { left: 56%; }
-  .xas__part--a .awc__field + .awc__field { display: none; }
-  .xas__part--b .awc__scopes { display: none; }
-}
-
-/* 矮视口：部件不再推开，各减一块，仍留在底层窗口之内 */
-@media (max-height: 759px) and (min-width: 761px) {
-  .xas__part { transform: none; }
-  .xas__part--a .awc__field + .awc__field { display: none; }
-  .xas__part--b .awc__scopes { display: none; }
-}
-
-/* 手机：单列，名称在上、行动紧跟标题；三个部件按名称纵向堆叠，显示静止的组装态 */
+/* 手机：单列，标题、说明、按钮、窗口依次排列 */
 @media (max-width: 760px) {
   .ts-exploded {
     grid-template-columns: minmax(0, 1fr);
@@ -387,9 +345,99 @@ main > section.ts-exploded {
   .menu__logo { inline-size: 24px; block-size: 25px; }
   .ts-exploded > .title { inline-size: auto; max-inline-size: none; }
   .ts-exploded > .context { max-inline-size: none; }
-  .ts-exploded > .work { flex-direction: column; gap: 0; margin-block-start: var(--s-2, 8px); }
-  .xas { display: grid; gap: var(--s-4, 16px); }
-  .xas__base > .aw { block-size: auto; -webkit-mask-image: none; mask-image: none; }
-  .xas__part { position: static; inline-size: 100%; transform: none; filter: none; }
-  .xas__name { display: block; margin-block-end: 6px; }
+  .ts-exploded > .work { margin-block-start: var(--s-2, 8px); }
+  .ts-exploded { block-size: auto; overflow: visible; }
+  .ts-exploded > .work .aw { max-block-size: none; }
 }
+
+/* 极窄屏：品牌名与链接两列两端对齐；单链接菜单不会折叠成按钮，临界宽度差几像素就掉行 */
+@media (max-width: 420px) {
+  .ts-exploded > .menu { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; column-gap: 12px; }
+  .ts-exploded > .menu > .menu__home { font-size: 1rem; }
+}
+
+/* 菜单的品牌链接：logo 与产品名并排一行 */
+.ts-exploded > .menu > .menu__home { display: inline-flex; align-items: center; gap: 10px; }
+.menu__logo { display: block; flex: none; inline-size: 28px; block-size: 29px; }
+
+/* ---------- 首屏背景随时段变化（data-hero-phase 由 boot.js 按本地时间设置） ---------- */
+/* 白天（默认）：浅蓝渐变 + 窗口后的主色光斑 + 细颗粒（见 lp-hero 基础规则） */
+
+/* 清晨：光斑移到左下、更淡，日出感 */
+html[data-hero-phase="dawn"] main > section.ts-exploded {
+  background:
+    var(--g-fine-dither),
+    radial-gradient(60% 46% at 28% 82%, color-mix(in oklab, var(--p-accent) 22%, transparent), transparent 76%),
+    radial-gradient(36% 30% at 78% 30%, color-mix(in oklab, var(--p-accent) 9%, transparent), transparent 76%),
+    linear-gradient(to bottom, var(--lp-hero-bg) calc(100% - 160px), var(--bg));
+}
+
+/* 黄昏与夜晚：深海军蓝底 + 行星地平线光弧 + 上方星云光，文字切深色侧 */
+html[data-hero-phase="dusk"] main > section.ts-exploded,
+html[data-hero-phase="night"] main > section.ts-exploded {
+  --ink: var(--p-inv-ink);
+  --muted: var(--p-inv-muted);
+  --heading-key: color-mix(in oklab, var(--p-accent) 70%, white);
+  --heading-ink: var(--p-inv-ink);
+  /* 关键词渐变的两端随深色底提亮：渐变分支不消费 --heading-key（见 sections.css 的 lp-key 规则） */
+  --lp-key-from: color-mix(in oklab, var(--p-accent) 55%, white);
+  --lp-key-to: color-mix(in oklab, var(--p-accent) 80%, white);
+  background:
+    var(--g-fine-dither),
+    radial-gradient(52% 38% at 72% 24%, color-mix(in oklab, var(--p-accent) 18%, transparent), transparent 78%),
+    linear-gradient(to bottom, var(--p-inv-bg), color-mix(in oklab, var(--p-inv-bg) 82%, var(--p-accent)));
+}
+/* 黄昏：光弧更贴地平线、更亮（落日感）；夜晚：光弧略收、亮度略降 */
+html[data-hero-phase="dusk"] main > section.ts-exploded {
+  background:
+    var(--g-fine-dither),
+    radial-gradient(50% 34% at 74% 22%, color-mix(in oklab, var(--p-accent) 14%, transparent), transparent 76%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--p-inv-bg) 92%, var(--p-accent)), var(--p-inv-bg));
+}
+/* 夜晚：加两层稀疏星点（不压在文字上，位置偏上两角） */
+html[data-hero-phase="night"] main > section.ts-exploded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 60%, transparent) 1px, transparent 1.7px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 35%, transparent) 1px, transparent 1.7px);
+  background-size: 143px 118px, 211px 173px;
+  background-position: 12% 20%, 76% 12%;
+  opacity: 0.55;
+}
+/* 深色时段：白色产品窗口用深色阴影浮起 */
+html[data-hero-phase="dusk"] .ts-exploded > .work .aw,
+html[data-hero-phase="night"] .ts-exploded > .work .aw {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 24px 48px -20px rgb(0 0 0 / 55%);
+}
+
+/* 深色时段与深色结尾里，主按钮回到蓝色（近黑会融进背景） */
+html[data-hero-phase="dusk"] .ts-exploded > .action > .ts-button,
+html[data-hero-phase="night"] .ts-exploded > .action > .ts-button,
+.bg-deep :is(.lp-close, .action) > .ts-button {
+  --ts-fill: var(--p-accent);
+  --ts-label: var(--p-accent-ink);
+}
+
+/* 首屏的次级动作：与主按钮并排的链接 */
+.lp-hero__ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: 3.125em;
+  padding: 0.78em 1.3em;
+  box-sizing: border-box;
+  border-radius: 0.12em;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 28%, transparent);
+  color: var(--ink);
+  font-size: clamp(0.9375rem, 1.05vw, 1.125rem);
+  font-weight: 590;
+  line-height: 1.28;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-hero__ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+}
+.lp-hero__ghost:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
