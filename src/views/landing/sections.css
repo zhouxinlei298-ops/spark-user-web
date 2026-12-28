@@ -46,10 +46,15 @@ main h2 { font-size: clamp(1.5rem, 2.4vw, 2.5rem); font-weight: 600; }
 /* 各板块的构图。间距、容器与标题层级交给 kit 的 section 模块；这里只管每一块自己的排布。 */
 .lp-note { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--muted); }
 .lp-note b { color: var(--ink); font-weight: 600; }
+/* 列举式长句的末行孤字（「…绑定」只剩一字收尾）：pretty 让断点后移，末行至少两个字。
+   不支持的引擎（Firefox）优雅降级为普通断行 */
+main li, main dd, .lp-stats__note, .lp-note, .lp-close__note { text-wrap: pretty; }
 /* 被拦下板块的说明：正常正文字号，行距放宽，灰调更轻 */
 .lp-note--large { font-size: 1.0625rem; line-height: 1.7; color: color-mix(in oklab, var(--muted) 88%, var(--bg)); }
 .lp-note--tight { margin-block-start: var(--s-3, 12px); }
 .lp-note--send { text-align: end; }
+/* 被拦下板块：说明只有几行，与高窗口并排时垂直居中，不悬在左上角 */
+#blocked .lp-note--large { align-self: center; }
 /* 两条说明的中缝对齐窗口主区两栏的接缝：窗口宽 W 时接缝在 W/2 + 72px
    （侧栏 172 + 主区内边距 16 + 两栏各半）。首列占位到接缝，「发出去」右对齐贴缝，
    「收得到」从缝后一档起排；列宽随容器自动跟随，不再固定 188px */
@@ -100,6 +105,8 @@ main > section.lp-stages {
 .lp-stages__wrap { box-sizing: border-box; inline-size: min(100%, calc(var(--container, 1240px) + 2 * var(--gut, 80px))); margin-inline: auto; padding-inline: max(var(--gut, 80px), 24px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
 /* 舞台里的窗口顶部对齐一个固定高度的容器：视图高矮不同时，窗口栏不上下跳 */
 .lp-stages__pin { display: grid; align-content: start; block-size: 40.25rem; }
+/* 登录表单是窄卡：示例窗口收窄居中（容器 <600px 命中单列卡片），不再拉满右列 */
+.lp-stages__pin .aw { max-inline-size: 30rem; margin-inline: auto; }
 .lp-stages__heading { margin: 0 0 var(--s-6, 32px); font-size: clamp(1.5rem, 2.4vw, 2.5rem); line-height: 1.1; font-weight: 600; letter-spacing: var(--display-tracking, -0.02em); text-wrap: balance; }
 .lp-stages:not(.is-pinned) .lp-stages__wrap { padding-block: var(--s-6, 32px); }
 /* 平铺环境（窄屏、触屏、减少动效）：每步带自己的窗口纵向排布，不再占两列——
@@ -131,8 +138,9 @@ main > section.lp-stages {
 .lp-switch__note { font-size: 0.875rem; color: var(--muted); }
 .lp-switch__status { margin: var(--s-3, 12px) 0 0; min-block-size: 1.55em; font-size: 1rem; line-height: 1.55; color: var(--muted); }
 
-/* 目的地：示例应用逐条错位，不越出右边界 */
-.lp-prints { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-3, 12px); align-self: center; }
+/* 目的地：示例应用逐条错位。预留错位量作左内边距，逐条左移后仍与窗口保持列间距，
+   不压窗口右缘（错位 28px 曾大于 12 列格的 24px 列间距） */
+.lp-prints { margin: 0; padding-inline-start: 28px; list-style: none; display: grid; gap: var(--s-3, 12px); align-self: center; }
 .lp-prints__label { margin-block-end: var(--s-2, 8px); font-size: 0.875rem; color: var(--muted); }
 .lp-prints__item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid color-mix(in oklab, var(--ink) 13%, transparent); border-radius: var(--r-md, 12px); transform: translateX(calc(var(--i, 0) * -14px)); }
 .lp-prints__item b { font-weight: 600; }
@@ -157,7 +165,16 @@ main > section.lp-stages {
 .lp-repos__logo { inline-size: 18px; block-size: 18px; object-fit: contain; }
 
 /* 页脚：与深色结尾段连成一片——保留深色侧的文字与表面变量，不再画一次顶部冷光 */
-.lp-foot.bg-deep { background-image: none; background-color: var(--bg); }
+.lp-foot.bg-deep {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 70%, transparent) 1.3px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 42%, transparent) 1.2px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 26%, transparent) 1px, transparent 1.7px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 15%, transparent) 1px, transparent 1.7px);
+  background-size: 736px 656px, 300px 264px, 408px 368px, 604px 548px;
+  background-position: 40px 60px, 156px 98px, 72px 224px, 274px 40px;
+}
 .lp-foot.bg-deep::before { display: none; }
 
 .lp-foot { margin: 0; padding: var(--s-8, 96px) var(--gut, 80px) var(--s-7, 48px); }
@@ -181,6 +198,7 @@ main > section.lp-stages {
   .lp-seam::before { display: none; }
   .lp-seam .lp-note--send, .lp-seam .lp-note--get { grid-column: 1; }
   .lp-prints__item { transform: none; }
+  .lp-prints { padding-inline-start: 0; }
   .lp-close { flex-direction: column; align-items: flex-start; }
 }
 
@@ -212,7 +230,32 @@ summary.lp-matrix__head::-webkit-details-marker { display: none; }
 
 /* ---------- 深色结尾段：强调色换成更亮的一级，标题里的关键词再提亮一些 ---------- */
 /* 渐变在页脚之前收尾，页脚接上同样的纯色，中间没有分界 */
-[data-own="next"].bg-deep { background-size: 100% 78%; background-repeat: no-repeat; background-color: var(--bg); }
+[data-own="next"].bg-deep { position: relative; background-size: 100% 78%; background-repeat: no-repeat; background-color: var(--bg); }
+/* 夜晚与黄昏：深色结尾段铺星空。kit 的 .bg-deep 占用元素背景与 ::before，星点走 ::after；
+   与首屏/中段同参数，整页密度一致 */
+html[data-hero-phase="dusk"] [data-own="next"].bg-deep::after,
+html[data-hero-phase="night"] [data-own="next"].bg-deep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 70%, transparent) 1.3px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 42%, transparent) 1.2px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 26%, transparent) 1px, transparent 1.7px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 15%, transparent) 1px, transparent 1.7px);
+  background-size: 736px 656px, 300px 264px, 408px 368px, 604px 548px;
+  background-position: 40px 60px, 156px 98px, 72px 224px, 274px 40px;
+  opacity: 0.7;
+}
+/* kit 深色段的角光第二色调回退沙米色（--g-hue-2 默认），整页转蓝黑后右下角成突兀灰白；
+   深色时段换成主色，与页面光斑同语言 */
+html[data-hero-phase="dusk"] [data-own="next"].bg-deep,
+html[data-hero-phase="night"] [data-own="next"].bg-deep,
+html[data-hero-phase="dusk"] .lp-foot.bg-deep,
+html[data-hero-phase="night"] .lp-foot.bg-deep {
+  --g-hue-t: var(--p-accent);
+}
 /* 大字关键词略提亮；小字（步骤序号）提亮更多，保证 4.5:1 */
 .bg-deep .lp-key { color: color-mix(in oklab, var(--action) 80%, white); }
 .bg-deep h1 .lp-key, .bg-deep h2 .lp-key {
@@ -359,11 +402,19 @@ html[data-hero-phase="night"] body {
   --heading-key: color-mix(in oklab, var(--p-accent) 62%, white);
   --lp-key-from: color-mix(in oklab, var(--p-accent) 55%, white);
   --lp-key-to: color-mix(in oklab, var(--p-accent) 80%, white);
+  /* 深色时段中段布满星空：四层错位点阵铺在整篇文档上（卡片等不透明内容自然遮住星点），
+     与首屏/结尾段的星点同参数，接缝处密度一致 */
   background-image:
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 70%, transparent) 1.3px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 42%, transparent) 1.2px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 26%, transparent) 1px, transparent 1.7px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 15%, transparent) 1px, transparent 1.7px),
     radial-gradient(36% 30% at 10% 6%, color-mix(in oklab, var(--p-accent) 13%, transparent), transparent 72%),
     radial-gradient(28% 26% at 88% 20%, color-mix(in oklab, var(--p-accent) 10%, transparent), transparent 72%),
     radial-gradient(40% 32% at 52% 58%, color-mix(in oklab, var(--p-accent) 8%, transparent), transparent 74%),
     radial-gradient(32% 28% at 18% 88%, color-mix(in oklab, var(--p-accent) 10%, transparent), transparent 72%);
+  background-size: 736px 656px, 300px 264px, 408px 368px, 604px 548px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-position: 40px 60px, 156px 98px, 72px 224px, 274px 40px, 0 0, 0 0, 0 0, 0 0;
 }
 /* 深色下的卡片阴影加深，白窗口浮起更明显 */
 html[data-hero-phase="dusk"] body .aw,

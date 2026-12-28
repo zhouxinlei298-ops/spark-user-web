@@ -109,10 +109,10 @@
         <h2 id="blocked-h" data-reveal="heading">输错太多次，登录<em class="lp-key">被拦下</em></h2>
       </div>
       <div class="grid">
-        <div class="span-6 start-1"><AppWindow view="error" /></div>
-        <p class="span-5 start-7 lp-note lp-note--large">
+        <p class="span-5 start-2 lp-note lp-note--large">
           尝试次数过多时，认证页显示「登录尝试次数过多」，用户点「返回应用」回到发起登录的地方。请等待锁定时间结束后重新登录；如确认账号异常，请联系所属租户管理员。风险密码在「安全设置」里统一拦截。
         </p>
+        <div class="span-6 start-7"><AppWindow view="error" /></div>
       </div>
     </div>
   </section>

@@ -394,18 +394,22 @@ html[data-hero-phase="dusk"] main > section.ts-exploded {
     radial-gradient(50% 34% at 74% 22%, color-mix(in oklab, var(--p-accent) 14%, transparent), transparent 76%),
     linear-gradient(to bottom, color-mix(in oklab, var(--p-inv-bg) 92%, var(--p-accent)), var(--p-inv-bg));
 }
-/* 夜晚：加两层稀疏星点（不压在文字上，位置偏上两角） */
+/* 夜晚与黄昏：整屏星空。四层错位点阵（一层偶发亮星 + 三层渐暗远星）布满首屏；
+   白点落在白色窗口与近白文字上不可见，深底上构成星空 */
+html[data-hero-phase="dusk"] main > section.ts-exploded::after,
 html[data-hero-phase="night"] main > section.ts-exploded::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 60%, transparent) 1px, transparent 1.7px),
-    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 35%, transparent) 1px, transparent 1.7px);
-  background-size: 143px 118px, 211px 173px;
-  background-position: 12% 20%, 76% 12%;
-  opacity: 0.55;
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 78%, transparent) 1.4px, transparent 2.1px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 48%, transparent) 1.2px, transparent 2px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 30%, transparent) 1px, transparent 1.7px),
+    radial-gradient(circle, color-mix(in oklab, var(--p-inv-ink) 18%, transparent) 1px, transparent 1.7px);
+  background-size: 740px 660px, 296px 260px, 404px 364px, 600px 544px;
+  background-position: 34px 44px, 148px 92px, 64px 216px, 266px 34px;
+  opacity: 0.6;
 }
 /* 深色时段：白色产品窗口用深色阴影浮起 */
 html[data-hero-phase="dusk"] .ts-exploded > .work .aw,

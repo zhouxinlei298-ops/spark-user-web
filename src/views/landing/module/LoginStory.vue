@@ -268,8 +268,8 @@
         <p class="t-lead">用户同意之后，平台把授权码送到应用的「登录回调地址」。应用再拿授权码换取令牌。</p>
       </div>
       <div class="grid">
-        <div class="span-12"><AppWindow view="client" /></div>
-        <div class="span-12 lp-seam">
+        <div class="span-10 start-2"><AppWindow view="client" /></div>
+        <div class="span-10 start-2 lp-seam">
           <p class="lp-note lp-note--send">
             <b>发出去</b><br />
             授权码只会送到这里登记过的登录回调地址。
