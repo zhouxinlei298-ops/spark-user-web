@@ -1,7 +1,7 @@
 <template>
   <div class="card-wrap-div">
     <SpQueryForm v-model="queryParam" :config="queryFormConfig" @event="handleEvent" />
-    <div style="padding-bottom: 10px">
+    <div class="station-group-grid">
       <SpARow :gutter="[12, 12]">
         <SpACol :span="6">
           <SpMetaCard :show-actions="false" @click="addData">
@@ -124,10 +124,34 @@
 </script>
 
 <style scoped lang="less">
+  // 列表页高度契约（卡片网格页）：页面根填满 Card body，查询表单与分页器固定，卡片网格区吃剩余高度并自行滚动。
+  // 不再用 calc(100vh - ...) 视口公式：公式算不进导航、标签页与卡片内边距，矮视口会溢出。
   .card-wrap-div {
-    height: calc(100vh - 30vh);
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  // SpQueryForm 是多根组件（表单 + 末尾一条分隔线），写在它上的 class 不会生效，这里限定直接子代命中其内部根。
+  .card-wrap-div > :deep(.query-form),
+  .card-wrap-div > :deep(.ant-divider) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .card-wrap-div > .global-table-pagination {
+    flex: 0 0 auto;
+  }
+
+  // 卡片网格区吃剩余高度；矮视口下在区内滚动，分页器不越过卡片底边。
+  .station-group-grid {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    padding-bottom: 10px;
     overflow-y: auto;
-    overflow-x: hidden;
   }
 
   .station-group-create-card {
