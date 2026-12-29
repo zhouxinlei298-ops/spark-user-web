@@ -42,8 +42,11 @@
 
 <script lang="ts" setup>
   import { ref, computed, watch } from 'vue';
+  import type { FormInstance } from 'antdv-next';
   import { getTemplateFieldList } from '@/api/template';
   import { object2Map } from '@sparkzxl/ui-components';
+
+  const ruleForm = ref<FormInstance>();
 
   const formModel = defineModel({ type: [Object, null], required: true });
 
@@ -75,6 +78,11 @@
   // 初始化（含异步模板字段加载后的模型规范化）完成时通知父组件；
   // 父组件可用它记录「干净状态」基线，本组件会在该时点整体改写模型值。
   const emit = defineEmits<{ initialized: [] }>();
+
+  defineExpose({
+    /** 供保存侧在提交前校验必填/正则规则，失败时滚动聚焦由调用方处理。 */
+    validate: () => ruleForm.value?.validate(),
+  });
 
   const NUMERIC_FIELD_TYPES = ['NUM', 'MONEY', 'FLOAT'];
   const JSON_FIELD_TYPES = ['JSON', 'JSON_LIST'];

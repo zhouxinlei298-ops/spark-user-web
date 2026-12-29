@@ -45,7 +45,7 @@
         </SpAForm>
 
         <SpACard title="用户附加信息" variant="borderless" class="user-edit__section">
-          <ExtendedAttributeForm v-model="formModel.customData" type="user" @initialized="captureBaseline" />
+          <ExtendedAttributeForm ref="extendedFormRef" v-model="formModel.customData" type="user" @initialized="captureBaseline" />
         </SpACard>
       </div>
     </SpASpin>
@@ -84,6 +84,7 @@
 
   const formRef = ref<FormInstance>();
   const formRootRef = ref<HTMLElement>();
+  const extendedFormRef = ref<{ validate: () => Promise<unknown> } | null>(null);
   const formModel = ref<UserEditFormModel>(generateFormModel());
   const drawerVisible = ref(false);
   const initializing = ref(false);
@@ -239,6 +240,17 @@
       scrollToFirstError();
       return;
     }
+    // 扩展属性（如租户模板的身份证号/注册类型）带独立必填规则：提交前前置校验，
+    // 失败时与主表单共用「有 N 项需要修改」汇总与滚动定位，不再依赖服务端拒绝后静默返回。
+    try {
+      await extendedFormRef.value?.validate();
+    } catch {
+      await nextTick();
+      invalidCount.value = formRootRef.value?.querySelectorAll('.ant-form-item-has-error').length ?? 0;
+      Message.error(invalidCount.value > 0 ? `有 ${invalidCount.value} 项扩展属性需要修改` : '扩展属性校验未通过');
+      scrollToFirstError();
+      return;
+    }
     const submitData = {
       ...formModel.value,
       rbacData: {
@@ -271,8 +283,11 @@
       reset();
       emit('event', 'close');
       emit('event', 'refresh');
-    } catch {
-      // 服务端拒绝原因已由 http-client 按信封 toast（002 演练 L-24：不再叠加泛化「操作失败」）
+    } catch (error) {
+      // 服务端拒绝（如扩展属性服务端二次校验）在此显式提示：信封 toast 未必可达，
+      // 静默会让用户误以为保存成功（2026-12-29 演练 P3）。
+      const envelope = (error as { data?: { message?: string; errorMessage?: string } } | undefined)?.data;
+      Message.error(envelope?.errorMessage || envelope?.message || '保存失败，请检查表单后重试');
     } finally {
       saving.value = false;
     }
