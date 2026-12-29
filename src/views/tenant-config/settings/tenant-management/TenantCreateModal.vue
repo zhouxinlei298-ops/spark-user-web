@@ -25,6 +25,14 @@
       <TenantPreviewStep v-else :previewing="previewing" :preview="preview" />
     </SpAForm>
 
+    <SpAlert
+      v-if="current === LAST_STEP && submitError"
+      type="error"
+      show-icon
+      :message="submitError"
+      class="tenant-bootstrap-submit-error"
+    />
+
     <template #footer>
       <SpASpace size="middle" class="footer-actions">
         <SpAButton :disabled="current <= 0 || saving || previewing" @click="onPrev">上一步</SpAButton>
@@ -44,7 +52,7 @@
     @method-change="mfa.handleMethodChange"
     @bound="mfa.handleBound"
     @expired-retry="mfa.handleExpiredRetry"
-      @failed-retry="mfa.handleFailedRetry"
+    @failed-retry="mfa.handleFailedRetry"
   />
 </template>
 
@@ -82,6 +90,7 @@
   const current = ref(0);
   const saving = ref(false);
   const previewing = ref(false);
+  const submitError = ref('');
   const defaultPlan = ref<TenantBootstrapDefault>();
   const preview = ref<TenantBootstrapPreview>();
   const options = ref<{
@@ -219,6 +228,7 @@
   const handleClose = () => {
     current.value = 0;
     preview.value = undefined;
+    submitError.value = '';
     Object.assign(form.value, emptyForm());
     idempotencyKey.value = createIdempotencyKey();
     emit('update:open', false);
@@ -273,6 +283,7 @@
     }
     saving.value = true;
     try {
+      submitError.value = '';
       const request = buildRequest();
       const requestKey = idempotencyKey.value || createIdempotencyKey();
       idempotencyKey.value = requestKey;
@@ -291,13 +302,21 @@
       });
       if (created === undefined) {
         // 弹窗取消/步进失败：不执行成功分支。
+        // 敏感操作开关关闭（DISABLED 豁免）时执行失败：弹窗从未打开，failed 态无处呈现——
+        // 汇总为预览页持久提示，避免静默失败不可感知（2026-12-29 演练 P2）。
+        if (!mfa.flow.visible && mfa.flow.phase === 'failed') {
+          submitError.value = mfa.flow.businessErrorText || '租户创建失败，请检查配置后重试';
+        }
         return;
       }
       Message.success('租户初始化成功');
       emit('success');
       handleClose();
-    } catch {
-      // MFA 弹窗状态机承担步进层错误呈现；请求层负责其余后端错误。
+    } catch (error) {
+      // MFA 弹窗状态机承担步进层错误呈现；其余后端错误在此持久化到预览页，
+      // 避免请求层 toast 一闪而过导致失败不可感知（2026-12-29 演练 P2）。
+      const envelope = (error as { data?: { message?: string; errorMessage?: string } } | undefined)?.data;
+      submitError.value = envelope?.errorMessage || envelope?.message || '租户创建失败，请检查配置后重试';
     } finally {
       saving.value = false;
     }
@@ -336,6 +355,10 @@
   .tenant-bootstrap-form {
     min-height: 300px;
     padding-top: 20px;
+  }
+
+  .tenant-bootstrap-submit-error {
+    margin-bottom: 16px;
   }
 
   .application-toolbar {

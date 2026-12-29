@@ -52,6 +52,7 @@ export interface RunWithMfaOptions<T = unknown> {
 interface ErrorEnvelope {
   errorCode?: string;
   message?: string;
+  errorMessage?: string;
   remainingAttempts?: number;
   bindableMethods?: string[];
 }
@@ -64,14 +65,20 @@ interface ErrorResult {
 function errorEnvelope(error: unknown): ErrorEnvelope {
   // 兼容两种形态：标准化 HttpClientError（data = 业务信封）与原始 AxiosError（response.data = 信封）。
   const candidate = error as {
-    data?: { errorCode?: string; message?: string; result?: ErrorResult };
-    response?: { data?: { errorCode?: string; message?: string; result?: ErrorResult } };
+    data?: { errorCode?: string; message?: string; errorMessage?: string; result?: ErrorResult };
+    response?: { data?: { errorCode?: string; message?: string; errorMessage?: string; result?: ErrorResult } };
+    errorCode?: string;
     message?: string;
+    errorMessage?: string;
+    result?: ErrorResult;
   };
-  const envelope = candidate?.data ?? candidate?.response?.data;
+  // http-client 未开启 throwStandardError 时抛出的是裸信封对象本身，此时 candidate 即信封。
+  const envelope = candidate?.data ?? candidate?.response?.data ?? candidate;
   return {
     errorCode: envelope?.errorCode,
-    message: envelope?.message || candidate?.message,
+    // errorMessage 承载具体失败原因（如 PUBLICATION_SNAPSHOT_MISMATCH 的修复提示），
+    // message 为泛化文案；两者都缺失时回落到异常顶层 message。
+    message: envelope?.errorMessage || envelope?.message || candidate?.message,
     remainingAttempts: envelope?.result?.remainingAttempts,
     bindableMethods: envelope?.result?.bindableMethods,
   };
