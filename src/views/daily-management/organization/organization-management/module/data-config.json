@@ -38,6 +38,7 @@
       "fieldName": "组织类别",
       "fieldType": "text",
       "required": false,
+      "disabled": true,
       "description": "组织类别"
     },
     {
@@ -45,6 +46,7 @@
       "fieldName": "组织类别名称",
       "fieldType": "text",
       "required": false,
+      "disabled": true,
       "description": "组织类别名称"
     },
     {
