@@ -32,9 +32,8 @@ spark-user-web/
 │   ├── views/                 # 认证页和管理领域页面
 │   ├── hooks/、utils/、types/ # 横切逻辑、协议工具和类型
 │   └── locale/、assets/       # 国际化和静态资源
-├── config/                    # Vite 构建配置（dev / prod / landing）
-├── landing/                   # 落地页入口页（站点访问 /landing/），源码在 src/views/landing/
-├── public/                    # 静态资源（assets/、landing/ 供落地页使用）
+├── config/                    # Vite 构建配置（dev / prod）
+├── public/                    # 管理后台静态资源
 ├── scripts/                   # 本地开发脚本
 └── Dockerfile / Jenkinsfile   # 容器化构建与 CI
 ```
@@ -99,7 +98,6 @@ pnpm install            # 安装依赖
 pnpm dev                # 启动开发服务器（严格使用 3000 端口，代理 /api 到后端）
 pnpm dev:full           # 通过 scripts/dev.sh 启动完整开发环境
 pnpm build              # 生产构建（先 vue-tsc 类型检查，再 vite build 管理后台与落地页）
-pnpm build:landing       # 只构建落地页到 dist/landing/（需先有一次管理后台构建提供公共文件）
 pnpm type-check         # 仅类型检查
 pnpm lint:check         # 全量门禁：组件契约脚本 + ESLint（不自动修改）
 pnpm exec vitest run    # 运行单元测试
@@ -172,7 +170,7 @@ OAuth/OIDC 本地交互页默认也使用 `http://localhost:3000`。若需改用
 
 生产构建是 `vue-tsc --noEmit --skipLibCheck` 加 `vite build`；Docker 使用 Node 构建阶段和 Nginx 运行阶段。组件库的构建和发布属于相邻的 `sparkzxl-component-library` 仓库，不在本仓库执行。
 
-落地页 `/landing/` 是同仓的独立入口：入口页 `landing/index.html`，源码 `src/views/landing/`，由 `config/vite.config.landing.mts` 单独构建到 `dist/landing/`。它不并入管理后台的入口和 vendor 块，管理后台的产物不变；`pnpm build` 依次产出两者，现有 Nginx 规则（`try_files $uri $uri/ /index.html`）即可访问 `/landing/`。开发时访问 `http://localhost:3000/landing/index.html`。
+对外官网已迁移至独立仓库 `spark-iam-site`（部署于 GitHub Pages），本仓库不再包含落地页：入口页、`src/views/landing/`、`public/assets`、`public/landing` 与 `config/vite.config.landing.mts` 均已删除，`pnpm build` 只产出管理后台。
 
 ## 文档
 
